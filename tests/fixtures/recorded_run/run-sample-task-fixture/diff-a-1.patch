@@ -1,0 +1,8 @@
+diff --git a/svc-list/src/main/java/sample/list/ListService.java b/svc-list/src/main/java/sample/list/ListService.java
+--- a/svc-list/src/main/java/sample/list/ListService.java
++++ b/svc-list/src/main/java/sample/list/ListService.java
+@@ -1,1 +1,4 @@
+ package sample.list;
++    if (repository.countByListId(listId) >= limits.maxEntries()) {
++      throw new ListFullException(limits.maxEntries());
++    }

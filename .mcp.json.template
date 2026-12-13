@@ -1,0 +1,18 @@
+{
+  "mcpServers": {
+    "strands-agents": {
+      "command": "uvx",
+      "args": ["strands-agents-mcp-server"]
+    },
+    "lorekeeper": {
+      "command": "${PATH_TO_LOREKEEPER_PROJECT}/.venv/bin/lorekeeper",
+      "args": ["serve"],
+      "env": {
+        "LOREKEEPER_S3_KB_BUCKET": "$LOREKEEPER_S3_KB_BUCKET",
+        "LOREKEEPER_S3_VECTOR_BUCKET": "$LOREKEEPER_S3_VECTOR_BUCKET",
+        "LOREKEEPER_AWS_REGION": "$LOREKEEPER_AWS_REGION",
+        "LOREKEEPER_AWS_PROFILE": "$LOREKEEPER_AWS_PROFILE"
+      }
+    }
+  }
+}

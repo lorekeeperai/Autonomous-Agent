@@ -1,0 +1,15 @@
+{
+ "run_id": "sample-task-x-1",
+ "implement_code": true,
+ "fan_out_developers": true,
+ "requirement_ids": [
+  "R1",
+  "R2",
+  "R3"
+ ],
+ "story_ids": [
+  "S-1",
+  "S-2",
+  "S-3"
+ ]
+}

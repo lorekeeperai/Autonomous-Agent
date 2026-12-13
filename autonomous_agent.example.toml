@@ -1,0 +1,814 @@
+# Autonomous-agent configuration. Copy to `autonomous_agent.toml` and edit.
+#
+# **Every default lives in
+# `autonomous_agent/defaults.toml`** - the committed project file: global keys first, then `[local]`
+# (docker and in-process runs) and `[agentcore]`; a key in a scope table replaces the same global key
+# in that environment only; each key carries a comment of at most 10 words. This file is the long
+# form of the top-level keys; your `autonomous_agent.toml` is a sparse overlay in the project file's
+# schema. `python -m autonomous_agent.project_config show --env local --origin` prints every
+# effective value and where it came from. Scope, agent and guardrail examples: the end of this file.
+#
+# The real file is machine-specific and gitignored. Everything here is optional except the
+# must-haves below:
+# with no config file at all, every role runs on the session's own model, taken
+# from ANTHROPIC_DEFAULT_OPUS_MODEL - and the must-haves must then come from the
+# environment, because each is required and has no default.
+#
+# --- Must-haves on a fresh instance or account ----------------------------------------------------
+#
+# These are this machine's or this account's, so the project file
+# (`autonomous_agent/defaults.toml`) holds no value for them: set each one here - in your
+# `autonomous_agent.toml` - on a fresh EC2 instance or in a fresh account, or export the variable
+# named beside it. An unset one is refused by name before anything is spent, and
+# `python -m autonomous_agent.project_config check` lists what is missing.
+#
+# To run (a missing one stops `check` with exit 1 and every run with a message naming it):
+#   - `lorekeeper_python` (or LOREKEEPER_PYTHON): the interpreter of the Lorekeeper venv on this
+#     machine, the one serving its MCP server.
+#   - `aws_region` (or AWS_REGION): the AWS region the Bedrock calls go to - a region where your
+#     account has access to the models of `[models]`.
+#   - `artifacts_dir` (or AA_ARTIFACTS_DIR): the directory that receives each execution's
+#     artifacts - an absolute path that exists, or can be created, on this machine.
+#
+#     lorekeeper_python = "/abs/path/to/Lorekeeper/.venv/bin/python"
+#     aws_region = "us-east-1"
+#     artifacts_dir = "/home/ec2-user/Lorekeeper-Artifacts"
+#
+# To deploy to AgentCore (`check` lists a missing one as `must-have for a deploy not set` without
+# failing; `python -m extensions.agentcore.deploy` refuses it), all under `[agentcore.deploy]`:
+#   - `region`: the one region every resource of the deployment lives in.
+#   - `account`: the 12-digit account id, quoted.
+#   - `vpc_id`: an existing VPC.
+#   - `subnets`: at least two private subnets of it, in distinct Availability Zones.
+#   - `image_tag`: the tag of the images you built and pushed.
+#   - `[agentcore.deploy.store]` `LOREKEEPER_S3_KB_BUCKET`: the knowledge-base bucket (or
+#     `LOREKEEPER_LOCAL_KB_DIR`, a local store directory).
+# Their commented example lines are in the `[agentcore.deploy]` section near the end of this file.
+# A hosted session needs none of the three run keys from a file: its region is the runtime's
+# AWS_REGION (set by the deploy), its artifacts go under the shared mount (`[agentcore]`
+# `artifacts_dir` of the project file).
+#
+# The interpreter that runs Lorekeeper's MCP server. This is the one setting that
+# cannot live in `.env`: Lorekeeper's own config model sets env_prefix = "LOREKEEPER_"
+# and forbids extras, so a LOREKEEPER_* key that is not one of *its* fields fails every
+# Lorekeeper command. It must be the Lorekeeper venv, not this project's - the pipeline
+# launches it as `-m lorekeeper.cli serve`. The LOREKEEPER_PYTHON environment variable
+# wins over this value.
+#
+#   lorekeeper_python = "/abs/path/to/Lorekeeper/.venv/bin/python"
+#
+# The AWS profile the operator-box tools run under: `python -m
+# extensions.agentcore.deploy` and `python -m extensions.agentcore.client` build their boto3 session
+# from it, so the deploy lands in this profile's account and not in the machine's `[default]` one.
+# The AWS_PROFILE environment variable, when set before the command runs, overrides this value.
+# With neither, boto3's default credential chain decides. The value never enters a session or a
+# container: a profile name resolves only against this machine's ~/.aws.
+#
+#   aws_profile = "lorekeeper"
+#
+# The orchestrator runtime `python -m extensions.agentcore.client` calls, for a checkout that did
+# not run `deploy apply` and so holds no `extensions/agentcore/deployment.json`: the value of
+# `runtimes.orchestrator.arn` in the record of the checkout that deployed. `--runtime-arn`, the
+# record and AA_AGENTCORE_RUNTIME_ARN_ORCHESTRATOR each win over this value. It never enters a
+# session or a container.
+#
+#   orchestrator_runtime_arn = "arn:aws:bedrock-agentcore:<region>:<account-id>:runtime/<id>"
+#
+# Where per-execution artifacts land: one directory per execution, named
+# `<ddmmyyyy>T<hhmm>_<task-id>` (e.g. `17082026T1042_propagate-shared-entity-v2`), holding the
+# handoff prompts between roles and a `developer/<repo>/` tree of what the Developers wrote.
+# A must-have: no default, so set it (an **absolute** path, so it does
+# not depend on the directory you launched from). `runs_dir` is *not* the same
+# choice: it is the relative `runs`. Nothing creates the
+# directory at import time; a run creates its own execution directory under it.
+# This is *additional to* `runs/<run-id>/`, which is where the pipeline
+# keeps the files it reads back. The AA_ARTIFACTS_DIR environment variable wins over this value.
+# Each execution's directory holds the run's three documents - requirements.md, design.md and
+# tasks.md - beside the handoff prompts between roles.
+#
+#   artifacts_dir = "/home/ec2-user/Lorekeeper-Artifacts"
+#
+# Whether the Developer implements the task plan it produced, or stops at tasks.md.
+#
+# **Off by default.** A run's deliverable is the three documents; writing code is an extra you ask
+# for. Off is also the cheaper and safer shape by construction rather than by promise: with it off
+# the Developer is built with no write tool at all, so a plan-only run *cannot* touch a file, and
+# the Executer - which exists to build and test generated code - is left out of the graph, so a
+# plan-only run needs no sandbox container either: none of the three sandbox keys below is read, no
+# container is created, and no container runtime has to be installed.
+#
+# Parsed strictly: `true`/`false`, or the words 1/0/yes/no/on/off. A typo raises rather than
+# falling through to the default, because a run that looks configured to write code and silently
+# does not is worse than an error. The AA_IMPLEMENT_CODE environment variable wins over this value.
+#
+#   implement_code = false
+#
+# The Executer's sandbox. Three keys, all read only on an implementing run - a plan-only run builds
+# no Executer, so none of them is consulted.
+#
+# There are **two ways to give the Executer a container, and they are not equivalent**:
+#
+#   - `sandbox_image` names an **image**, and the pipeline creates its own container for the run,
+#     with exactly one bind mount - `runs/<run-id>/workspace/` at `/workspace` - and removes it when
+#     the run ends. It is the only path on which the Executer builds *the code this
+#     run just wrote*: the mount is what decides **which tree** its build report is about. Two fields
+#     carry that report and they say different things - `ExecuterReport.build_ok` is "the build command
+#     exited 0" and `ExecuterReport.compiled` is the claim about the code (a build can exit non-zero
+#     purely over tests a corpus already ships failing).
+#     Both are the Executer's own self-report and nothing here inspects the container to check either.
+#   - `sandbox_container` names an **already-running** container, and the pipeline attaches to that
+#     one instead. **It wins when both are set.** What attaching cannot do is
+#     mount anything - Docker fixes a container's mounts when the container is created, and
+#     `strands.sandbox.docker.DockerSandbox` is only a `docker exec` wrapper over one that already
+#     exists - so on this path the build describes whatever the container already holds, and its
+#     lifetime, its mounts and its credentials are yours to get right.
+#
+# What breaks with neither set: an implementing run refuses to start -
+# without a sandbox, model-authored build and test commands would run on the host with this process's
+# own permissions - and refusing beats silently skipping the build, because a skipped build reports
+# nothing and reads as a clean one.
+#
+# The image is yours to choose and nothing here validates it: it needs whatever toolchain the
+# generated code builds with, and a `/workspace` the container's user can write. `autonomous_agent/harness/maven.py`
+# pins `maven:3.8-openjdk-8` for the Java corpus it scores, which is the closest thing this repository
+# has to a worked example - and `_mvn` there is the pattern the created container copies.
+#
+# `sandbox_cache_mount` is an optional **second** bind mount, `HOST:CONTAINER`, for a warm dependency
+# cache - a `~/.m2`, a pip wheel cache - so a build inside a fresh container does not re-download the
+# world. **Absent by default and opt-in on purpose:** the Executer runs model-authored commands, so
+# the mount set is the blast radius, and a second host path widens it. Parsed strictly, both halves
+# absolute, and a malformed value raises at configuration time rather than at the container - a `-v`
+# argument with a relative or one-sided path either kills the run or quietly mounts an anonymous
+# volume that is not your cache.
+#
+# All three take the environment variable over this file: AA_SANDBOX_CONTAINER, AA_SANDBOX_IMAGE,
+# AA_SANDBOX_CACHE_MOUNT. An empty value counts as **unset**, so `AA_SANDBOX_IMAGE=` in a shell
+# profile does not configure an image named "" — but it does not override this file either: an empty
+# environment value simply gives the file its turn, so on a machine whose `autonomous_agent.toml`
+# names an image, `AA_SANDBOX_IMAGE=` leaves that image in force. To run with no image, remove the
+# key here. (`AA_IMPLEMENT_CODE=""` follows the same convention.)
+#
+# Note what a green build is *not* - no stage in this pipeline checks that a requirement
+# was met, so "built and tested" is never "requirement satisfied".
+#
+#   sandbox_image = "maven:3.8-openjdk-8"
+#   sandbox_container = "agent-workspace"
+#   sandbox_cache_mount = "/home/you/.m2:/root/.m2"
+#
+# Whether the Developer stage is one agent for the whole design, or one agent per user story.
+#
+# **On by default**: the `developer` node is a dispatcher that runs one agent per story - one
+# concurrent wave of the stories that depend on nothing, then the rest one at a time - and merges
+# their plans into the single `tasks.md` the run delivers. With it off the `developer` node is a
+# single Developer agent. Each role still runs exactly once as a *node*; what changes is how many
+# agents run inside one of them.
+#
+# What it buys: per-story context isolation, and per-story token attribution (`usage_by_role` in
+# `ledger.json` gains a `developer[<story>]` entry per agent instead of one for the stage).
+#
+# What it does not necessarily buy: **wall-clock**. When only a few stories depend on nothing and
+# the dependency chain is deep, most of the work is sequential either way, and it can cost *more*
+# than one Developer. `fan_out_developers = false` (or AA_FAN_OUT_DEVELOPERS=false) is the way to
+# one Developer.
+#
+# How many stories run at once is `max_concurrent_developers` below; `developer_retries` carries the
+# retry count beside it.
+#
+# Parsed strictly, like `implement_code`: `true`/`false` or 1/0/yes/no/on/off, and a typo raises.
+# The AA_FAN_OUT_DEVELOPERS environment variable wins over this value.
+#
+#   fan_out_developers = true
+#
+# How many Developer children the fan-out dispatcher runs at once: an upper bound, not a target.
+# **0 raises** rather than resolving - a cap of zero is no pool, not a smaller
+# one: no child starts while every story stays not-started - and so does a value that is not a whole
+# number, `true` included. The AA_MAX_CONCURRENT_DEVELOPERS environment variable wins over this value.
+# Not applied under `agent_backend = "agentcore"`: there the dispatcher's child gate admits
+# every ready story at once and records the width as `unbounded`; the value is still parsed and validated
+# (0 and `true` still raise), and the AgentCore runtime's concurrent-session quota is the remaining bound.
+#
+#   max_concurrent_developers = 10
+#
+# How many *more* times a failed Developer child is re-run as a fresh agent before its story is marked
+# `error` and the dispatcher starts no new child: two more is three attempts in all.
+# **0 is legal** (no retry), **a negative raises**, and so does anything that is not a whole number.
+# Every retry is a paid model call. The AA_DEVELOPER_RETRIES environment variable wins over this value.
+#
+#   developer_retries = 2
+#
+# Whether an authoring role writes its artifact in one model response, or as a sketch call plus one
+# detail call per batch of items.
+#
+# **On by default, because a whole artifact in one response is large enough to outlast the read
+# timeout** - the Architect's design can be tens of thousands of output tokens, minutes of streaming
+# *before* the thinking that precedes it. Segmented, the Architect writes a sketch (the Overview, the
+# blast radius, the guidance, one skeleton per story) and then one call per batch of stories, each
+# response a fraction of the size, each in its own conversation.
+#
+# Turning it **off** selects the single-response path: the
+# two shapes are meant to be measurable against each other. Nothing else about a run changes - the same
+# nodes, the same edges, the same gates, the same three documents - because the artifact is assembled
+# in code and handed to the gate unchanged.
+#
+# `segment_batch` is how many items one detail call emits. Three is a balance rather than a limit: a
+# batch is a model call with its own prefill of the sketch, so a batch of one pays that per item, and
+# three stories at the measured per-story size are ~3,000 output tokens against a 16,000-token
+# per-segment ceiling. **0 raises** rather than resolving to a smaller batch - zero items per call
+# assembles an artifact missing every item while every call reports success - and so does a value that
+# is not a whole number.
+#
+# The per-segment output ceiling is **not** configurable: it is `DEFAULT_SEGMENT_MAX_TOKENS` (16,000)
+# in `autonomous_agent/config.py`, because it is a property of what one batch emits rather than of the
+# model, and raising it re-creates the response size segmenting exists to remove. `[models] max_tokens`
+# below bounds the unsegmented calls.
+#
+# Parsed strictly, like `implement_code`. The AA_SEGMENT_AUTHORING and AA_SEGMENT_BATCH environment
+# variables win over these values.
+#
+# `segment_width` is how many of the *design's* detail segments the Solutions-Architect
+# authors at once. The detail batches run as a dependency-ordered pool: a batch whose stories depend on
+# no story of an unanswered batch is ready, ready batches run concurrently up to this width - each on
+# its own Architect agent, recorded as `architect_design[segment-N]` - and a batch that depends on
+# another waits for it. The default is the fan-out's cap (`max_concurrent_developers`' number); `1`
+# runs batch after batch in document order. The plan side always runs one at a time.
+# **0 raises** rather than resolving - a width of zero is no pool - and so does `true`. The
+# AA_SEGMENT_WIDTH environment variable wins over this value.
+#
+#   segment_authoring = true
+#   segment_batch = 3
+#   segment_width = 10
+#
+# `emits_lookup_max` is how many of the identifiers
+# a story of the design says it emits (`emits`, and each `push` integration point's `api`) the design gate looks up by
+# name across the estate with `search_code` - one call each through the Architect's own Lorekeeper client -
+# to find consumers the call graph cannot show (events, topics, tables, files); the rest is recorded as
+# `truncated`. **0 raises** rather than resolving. The AA_EMITS_LOOKUP_MAX environment variable wins.
+#
+#   emits_lookup_max = 24
+#
+# `emits_lookup_design_max` is the same lookup's ceiling over the whole design:
+# after the per-story cap at most this many identifiers are looked up, one per story in turn, and the
+# rest is recorded as `truncated_design` on the event and named on the page. The names the design itself
+# introduces are never looked up and do not count. **0 raises** rather than resolving. The
+# AA_EMITS_LOOKUP_DESIGN_MAX environment variable wins.
+#
+#   emits_lookup_design_max = 48
+#
+# `blast_radius_prefetch_max` is how many
+# seed spaces the requirements gate pre-fetches the blast radius for, both directions, before the
+# Solutions-Architect reads anything: the start repository first (the run's workspace directory, resolved
+# against `list_repositories`), then every space a requirement's `existing_surfaces` names; the rest is
+# recorded as `prefetch_truncated`. **0 raises.** The AA_BLAST_RADIUS_PREFETCH_MAX environment variable wins.
+#
+#   blast_radius_prefetch_max = 8
+#
+# Whether the Solutions-Architect distributes its blast-radius research to researcher agents.
+# With it on the Architect holds a `dispatch_research` tool: a list of independent
+# questions - "what depends on service A", "what depends on service B" - each answered by one fresh
+# researcher agent holding the Architect's Lorekeeper read tools and nothing else, whose Lorekeeper
+# results never enter the Architect's own conversation. What comes back is one digest per question
+# plus the resources two digests both name, which the Architect owes a repairing story or a
+# `depends_on`. A digest is the researcher's report, recorded and never verified against Lorekeeper.
+#
+# **On by default; off builds the Architect without it**: no tool, no prompt section, no
+# researcher built - the two shapes are meant to be measurable against each other.
+#
+# Parsed strictly, like `implement_code`: `true`/`false` or 1/0/yes/no/on/off, and a typo raises.
+# The AA_DISTRIBUTED_RESEARCH environment variable wins over this value.
+#
+#   distributed_research = true
+#
+# How many researcher agents one Architect runs at once - one semaphore for the
+# run, so two dispatches in one turn share it. **0 raises** rather than resolving - a cap of zero is no dispatch, not a
+# smaller one - and so does a value that is not a whole number, `true` included. Each researcher is
+# a paid conversation, so the cap bounds spend as well as width. The AA_MAX_CONCURRENT_RESEARCHERS
+# environment variable wins over this value.
+# Not applied under `agent_backend = "agentcore"`: there every research job of a dispatch
+# starts at once and the research record's `cap` reads `unbounded`; the value is still parsed and
+# validated (0 and `true` still raise), and the runtime's concurrent-session quota is the remaining bound.
+#
+#   max_concurrent_researchers = 10
+#
+# How many *more* times a failed research job - an attempt that raised, returned no digest or ran
+# past `research_timeout` - is re-run as a fresh researcher before the job is marked failed, its
+# query and reason recorded, and the dispatch starts no new job: one more is two
+# attempts in all. **0 is legal** (no retry), **a negative raises**,
+# and so does anything that is not a whole number. Every retry is a paid conversation. The
+# AA_RESEARCH_RETRIES environment variable wins over this value.
+#
+#   research_retries = 1
+#
+# How long one research attempt may run, in seconds, before it counts as failed and is retried.
+# 900 s is fifteen minutes. It is a wall clock, not a token budget: an attempt that was about to answer when
+# it fires is paid for and retried. **0 raises** rather than resolving - no wait is not a shorter
+# wait - and so does a value that is not a whole number. The AA_RESEARCH_TIMEOUT environment
+# variable wins over this value.
+#
+#   research_timeout = 900
+#
+# Whether the digests of the Business Agent's researchers are handed to the Architect, as one
+# shared page, so the Architect's research starts from what is already known instead of asking
+# the same questions again. The AA_RESEARCH_BUSINESS_DIGESTS environment variable wins over this
+# value.
+#
+#   research_business_digests = true
+#
+# How many research jobs one dispatch may start per repository its questions name: questions
+# about the same file go to one researcher, and the jobs of a dispatch follow the repositories
+# named, never fewer than four. `research_max_jobs` still caps the dispatch. **0 lifts the
+# repository cap**; a negative value raises, and so does one that is not a whole number. The
+# AA_RESEARCH_JOBS_PER_REPOSITORY environment variable wins over this value.
+#
+#   research_jobs_per_repository = 2
+#
+# Whether the Architect holds `source_read`, a read-only tool over the files of the working copy.
+# It is built only when a workspace exists. The AA_DESIGN_SOURCE_READ environment variable wins
+# over this value.
+#
+#   design_source_read = false
+#
+# The longest dependency chain inside one module that is merged into one story before any story
+# is detailed. A chain is merged only when every member writes under one tree and nothing outside
+# the chain depends on an inner member. **0 merges nothing**; a negative value raises. The
+# AA_MERGE_MODULE_CHAIN_MAX environment variable wins over this value.
+#
+#   merge_module_chain_max = 3
+#
+# The number of acceptance criteria per clause of the ask above which the Business Agent is asked
+# once to reduce them; its second answer is accepted. The requirements gate records the ratio
+# either way. **0 never asks**; a negative value raises. The AA_CRITERIA_PER_CLAUSE_MAX environment
+# variable wins over this value.
+#
+#   criteria_per_clause_max = 3.0
+#
+# Whether a story description over its budget is asked for once more, alone, instead of
+# repeatedly. The AA_DESCRIPTION_BUDGET_REASK environment variable wins over this value.
+#
+#   description_budget_reask = true
+#
+# How many times a derived tool may fail the same way before it is withdrawn for the rest of the
+# run. The store's read tools are never withdrawn. **0 withdraws nothing**; a negative value
+# raises. The AA_TOOL_FAILURE_LIMIT environment variable wins over this value.
+#
+#   tool_failure_limit = 2
+#
+# The longest wait inside a request, in seconds, a story may state before the design gate notes a
+# `held_request` finding: a sentence of its description or measurable-done that names a request, a
+# wait and a duration above this value. The finding is left standing and refuses nothing. **0
+# never notes it**; a negative value raises. The AA_HELD_REQUEST_SECONDS environment variable wins
+# over this value.
+#
+#   held_request_seconds = 30
+#
+# Whether the test preflight publishes the build recipe it observed - per repository the command
+# and its properties - for the Developer's sessions and the gate to use. The AA_BUILD_RECIPE
+# environment variable wins over this value.
+#
+#   build_recipe = true
+#
+# Whether an implementing run measures the workspace's failing tests before the Developer changes
+# anything. With it on, one more Developer-family
+# agent - `developer[test_preflight]`, the Developer's image, model and shell with a narrower task
+# - runs the tests once beside the Business
+# Agent and the Solutions-Architect, and the baseline it measures (`shared/baseline_tests.md`, the
+# `PREFLIGHT_FAILED_TESTS: <n> — <ids>` line) reaches every Developer and the integration pass as one
+# input block: a test that failed at preflight is pre-existing and is repaired only when it directly
+# covers a file the job changes; every permitted repair is recorded (`implementation.repaired_tests`),
+# and the integration pass classifies what changed hands - related,
+# unrelated (a policy violation named in `status.md`) or incidental. Off leaves the agent out of the
+# graph. Read only when `implement_code` is on. Parsed strictly, like `implement_code`. The
+# AA_TEST_PREFLIGHT environment variable wins over this value.
+#
+#   test_preflight = true
+#
+# A host directory holding a Maven local repository (`<dir>/repository`, plus a `settings.xml` when
+# you want the build offline), bind-mounted read-write at `/home/agent/.m2` into every container
+# that builds - the preflight's, each story child's, the integration pass's (the
+# children under the run's build lock). Absent by default: an ordinary run resolves
+# online. The arm harness points it at the trial's seeded copy so the two builds pull nothing.
+# An empty value is absent. The AA_MAVEN_CACHE_DIR environment variable wins over this value.
+#
+#   maven_cache_dir = "/abs/path/to/cache/m2"
+#
+# A host directory holding an npm cache, bind-mounted read-write at `/home/agent/.npm` into every
+# container that builds under `toolchain = "node"` (`maven_cache_dir`'s
+# shape) - the preflight's, each story child's, the integration pass's - so the repositories' installs
+# resolve from one warm cache. Absent by default: each container then fills a cache of its own and
+# nothing persists. The arm harness points it at the trial's seeded `npm/` cache. Read only under
+# `toolchain = "node"`; a Maven run ignores it. An empty value is absent. The AA_NPM_CACHE_DIR
+# environment variable wins over this value.
+#
+#   npm_cache_dir = "/abs/path/to/cache/npm"
+#
+# The directory of a multirepo estate's bare repositories: when set, the
+# Developer's implementing brief names it as the clone source (`git clone <src>/<name>.git scratch/<name>`).
+# Absent by default; the arm harness sets it for arm X on AgentCore. AA_ESTATE_SOURCE wins over this value.
+#
+#   estate_source = "/mnt/aa/corpora/mojaloop-multirepo/bare"
+#
+# A file listing that estate's repository names, one per line, readable by the
+# process the design gate runs in: when `estate_source` is a path only a container sees, the consumers
+# lookup reads the run's corpus from this listing and drops the hits outside it. Absent by default; the
+# arm harness writes it for arm X on the local multirepo layout. AA_ESTATE_NAMES_FILE wins over this value.
+#
+#   estate_names_file = "/abs/path/to/estate-names.txt"
+#
+# Which toolchain the Developer family builds and tests with.
+# `maven`: `mvn -o -q -pl <module> -am test` in the briefs, the `-pl` scope
+# guard, the `mvn install` guard, surefire reports, the Maven snapshot and `maven_cache_dir` - or
+# `node`: `npm run test:unit` inside each repository's own directory, the Node scope guard (a command
+# runs inside the start repository or inside `scratch/<repo>` for a repository the story writes under,
+# never over `scratch/` itself), the Node install guard (`npm publish`, `npm install -g`, `npm link`,
+# `yarn global add`, `yarn link`, `yarn npm publish`), JUnit XML reports read as
+# `<repository>::<suite>::<test name>`, `npm_cache_dir` mounted in place of the Maven cache,
+# `node:24-bookworm` as the default `sandbox_image` and Node 24 (`/opt/node24`, installed beside the
+# image's Node 20) first on the session's PATH. The arm harness sets it from the corpus
+# (`--corpus mojaloop` is a Node run); an operator's run on a Maven estate never needs it. Parsed
+# strictly like `agent_backend`: anything but the two words raises, naming its source. The
+# AA_TOOLCHAIN environment variable wins over this value.
+#
+#   toolchain = "maven"
+#
+# Which process boundary the contained roles run behind. `docker` - the host-side dispatcher starts
+# one hardened container per agent - or `agentcore` - every agent is a session of an Amazon Bedrock AgentCore
+# Runtime sharing one EFS file system at `/mnt/aa` (`extensions/agentcore`, deployed once with
+# `python -m extensions.agentcore.deploy apply`; the runtimes set this to `agentcore` in their own
+# environment, so an operator's file keeps `docker`). Read only when `contained_roles` is on; the graph,
+# the gates, the halt reasons and the exit codes are the same either way, only the dispatcher differs,
+# and figures from the two backends do not pool. Parsed strictly: anything but the two
+# words raises. The AA_AGENT_BACKEND environment variable wins over this value.
+#
+#   agent_backend = "docker"
+#
+# How much every agent - each role, researcher, story child, the test preflight, the integration pass,
+# the agent arms A/B and the harness - emits over OpenTelemetry, on both backends.
+# `off`: no sink, no span, whatever the
+# environment says. `summary`: one span per launch and one log record per `trace.jsonl` event with the
+# message `node/phase`. `detailed` - the default - adds one span per tool call and per model call with
+# `aa.ok` / `aa.elapsed_s`, a record message that names the role, the tool, `ok=` and the elapsed time,
+# and one record per line of the agent arms' `stream-<arm>-<n>.jsonl`. Nothing is exported unless
+# `AGENT_OBSERVABILITY_ENABLED=true` (the AgentCore deploy sets it) or an OTLP endpoint is named
+# (`OTEL_EXPORTER_OTLP_ENDPOINT`, which the docker dispatcher passes through to every container).
+# `trace.jsonl` stays the record of truth. Parsed strictly: anything but the three words raises. The
+# AA_OBSERVABILITY_DETAIL environment variable wins over this value.
+#
+#   observability_detail = "detailed"
+#
+# How many times a Developer's guardrail refuses a tool call softly before the refusal ends the
+# agent's run (every Developer-family agent - the
+# whole-run Developer, each story child, the integration pass and the test preflight). A refused
+# `sandbox_shell` command - a tree-rewinding git subcommand such as `git stash`, a `mvn` outside the
+# story's module scope, or a tool outside the role's allowlist - reaches the agent as a cancelled
+# tool call carrying the refusal and its count (`refusal 1 of 3 ...`) and the agent keeps its turn;
+# the N-th is raised hard (a child's attempt fails and the pool retries it;
+# `integration/unfinished`, `status.md` "Build: not attempted" for the integration pass). Every
+# refusal is one `guardrail`/`refused` event in `trace.jsonl`. **0 raises** (the first refusal cannot
+# be both soft and hard) and so does a value that is not a whole number; 1 makes the first refusal
+# hard, with the event recorded. The authority roles' refusals stay hard. The
+# AA_MAX_SOFT_REFUSALS environment variable wins over this value.
+#
+#   max_soft_refusals = 3
+#
+# Clearing a fan-out child's old tool results at a context threshold.
+# Read by the Developer children only - the single Developer,
+# the integration pass, the test preflight and the authority roles never clear. After a model call
+# whose prompt reached `child_context_clear_at` tokens (inputTokens + cache reads + cache writes, the
+# `model`/`context` figure in `trace.jsonl`), the next request goes out with every tool result older
+# than the last `child_context_keep_turns` assistant turns replaced by one stub line naming the tool
+# and the chars it replaced; every `toolUse`/`toolResult` id, every Lorekeeper result, the output
+# tools' results and the latest `view` of each file stay. Then nothing more until the size has fallen
+# below the threshold and reached it again - one clearing per crossing, so the prompt cache is
+# invalidated once per step rather than on every turn. Each clearing is one `context`/`cleared`
+# event in `trace.jsonl` (`context_tokens`, `results`, `chars_before`, `chars_after`,
+# `kept_latest_views`, `kept_protected`).
+#
+# **0 is off, and the default.** With child peaks around 100-140 K tokens, `100000` clears at most
+# once per child. A negative threshold
+# raises (it would clear on the first call and never again), `child_context_keep_turns` must be at
+# least 1 (the turn the model has not yet answered is never cleared), and a value that is not a whole
+# number raises for both. The AA_CHILD_CONTEXT_CLEAR_AT and AA_CHILD_CONTEXT_KEEP_TURNS environment
+# variables win over these values.
+#
+#   child_context_clear_at = 0
+#   child_context_keep_turns = 8
+#
+# All forty-one keys above are top level, not inside a table (counted as the `#   <key> = <value>`
+# lines above - `grep -c '^#   [a-z_]* = ' autonomous_agent.example.toml`): `tests/unit/test_config.py`
+# treats this file as normative - it asserts
+# the documented spelling and precedence of each one - so a key moved or renamed here without the code
+# following is a test failure rather than stale prose.
+#
+# Model selection resolves highest-wins:
+#
+#   AA_MODEL_<ROLE>            per-role environment variable
+#   [models.<role>] id         per-role, here
+#   AA_AUTHORITY_MODEL         tier environment variable (authority roles)
+#   AA_IMPLEMENTER_MODEL       tier environment variable (implementer roles)
+#   [models] default           the default here
+#   ANTHROPIC_DEFAULT_OPUS_MODEL   the session's model
+#
+# Roles: business, architect_design, developer.
+# The first two are the "authority" tier, the Developer the "implementer" tier - under every one of
+# its assignments: the whole-run Developer, each story child (`developer[S-1]`), the integration pass
+# (`developer[integration]`) and the test preflight (`developer[test_preflight]`).
+#
+# A leftover [models.architect_review] or [models.executer] table is simply unread -
+# `resolve_models` iterates the roles that exist: each role runs exactly once, and the integration
+# pass runs under `[models.developer]`. A `[role_images] executer`
+# entry and `AA_ROLE_IMAGE_EXECUTER` are unread the same way.
+
+[models]
+# Applies to every role that does not override it. Omit to use the session model.
+#
+# This must be a **Bedrock** model id. `us.anthropic.claude-opus-5[1m]` is a CLI-side
+# alias for the 1M-context tier and Bedrock has no such id - it fails every call with
+# `ValidationException: Your account is not authorized to invoke this API operation`.
+# default = "us.anthropic.claude-fable-5-2"
+# (The product itself has no built-in default: unset, it reads the session model,
+# `ANTHROPIC_DEFAULT_OPUS_MODEL`.)
+
+# Total attempts for one role's model call, retries included, for every role that does not
+# override it. Default 2 (`DEFAULT_MODEL_RETRY_ATTEMPTS`) - one call, retried once.
+#
+# Values below 1 are corrected to 1 rather than refused: `0` would mean "never call the
+# model", which fails every run at its first call, and a misconfiguration should cost a retry
+# and never the run. `AA_MODEL_RETRY_ATTEMPTS`, or `AA_MODEL_RETRY_ATTEMPTS_<ROLE>`, wins over
+# this file. Raising it does not buy a second pass: a retry is one model call re-issued, and
+# each role still runs exactly once because the graph is acyclic.
+# retry_attempts = 2
+
+# Total attempts for a call that meets a model-service error - "service
+# unavailable" (503) or throttling (429). Default 6, never under `retry_attempts`; waits of
+# 8, 16, 32, 64 and 120 s, each plus 0-25% jitter, at most 300 s per call.
+# `AA_MODEL_SERVICE_RETRY_ATTEMPTS`, or `AA_MODEL_SERVICE_RETRY_ATTEMPTS_<ROLE>`, wins over this file.
+# service_retry_attempts = 6
+
+# Sampling temperature for every role that does not override it.
+#
+# **No temperature is sent unless this line exists.** On Bedrock at 0.2,
+# opus-4-5 and sonnet-4-6 accept the call, while opus-4-7, opus-4-8, sonnet-5 and
+# opus-5 all fail it with `ValidationException: temperature is deprecated for this
+# model` - so absent is the only default that works on a current model. Zero is a real
+# temperature and is not the same as absent. Uncomment only for a model that takes one.
+# temperature = 0.2
+
+# Output ceiling for every role that does not override it. Default 32,000 (`DEFAULT_MAX_TOKENS`).
+#
+# **It bounds thinking plus response text together**, on a model that thinks by default, so it is
+# not "how long may the answer be" - it is that plus however long the reasoning runs. Unlike
+# `temperature` there is no absent case: the parameter is always sent.
+#
+# **32,000 is a floor, not a sufficient value.** On a cross-repository task the Solutions-Architect's
+# design alone can be around 10,000 tokens of *text*, leaving ~21,000 for thinking - near enough the
+# ceiling for the call to die on `MaxTokensReachedException` before any design exists. Raise it per
+# role rather than globally if only one role is at risk.
+#
+# **The ceiling is the model's, it is not the context window, and it is enforced.** For
+# `us.anthropic.claude-opus-5` in `us-east-1`: 128,000 and 64,000 are accepted, 200,000 and 512,000
+# are both refused with
+#   `ValidationException: The maximum tokens you requested exceeds the model limit of 128000`.
+# The 1M figure quoted for this model is the *input* context window and is a different number.
+# Nothing here clamps: an over-limit value is sent verbatim and fails **every** call for every role
+# that inherits it, killing the run at its first Converse rather than degrading - the same shape as
+# the `temperature` case above. Check the limit when changing model; it is per model.
+# max_tokens = 32000
+
+# Bedrock prompt caching for every role that does not override it.
+#
+# On by default.
+# Expect the savings *within* a role call - each role re-sends its whole growing
+# conversation on every turn, and consecutive turns are seconds apart - not across roles,
+# which use different prompts and are minutes apart.
+#
+# Two things make this quietly do nothing. **A prefix below the model's minimum is not
+# cached, with no error**: 512 tokens on opus-5, 1,024 on opus-4-8/sonnet-5/sonnet-4-6,
+# 2,048 on opus-4-7, 4,096 on opus-4-6 and haiku-4-5 - not monotonic with model age, so a
+# per-role model override can make one role uncacheable and leave its neighbour working.
+# The role prompts are only ~620-900 tokens, so what clears the
+# threshold is the whole prefix - tool schemas plus the conversation - not the prompt.
+# And **a write costs more than an uncached token** (~1.25x at the 5-minute TTL, ~2x at
+# one hour, against ~0.1x for a read), so a prefix written once and never read is a loss.
+# Check the run's cache-read tokens, not this file, to know whether it engaged.
+# cache = true
+
+# Whether the model's thinking is visible on the wire, for every role that does not override it.
+# `"summarized"` (the default), `"omitted"`, or `"none"`/`"off"` to send no
+# `thinking` field at all. `AA_THINKING_DISPLAY`, or `AA_THINKING_DISPLAY_<ROLE>`, wins over this
+# file; an unrecognised value raises rather than falling through.
+#
+# With no `thinking` field the model puts nothing at all
+# on the socket while it thinks, so the Bedrock read timeout stops bounding silence and becomes a cap
+# on how long a role may think. Bedrock accepts `"summarized"` and `"omitted"` and refuses everything
+# else; with `"summarized"` the
+# first event lands in ~5 s and summary deltas flow throughout, and that summary is billed as output
+# tokens. `read_timeout` covers `max_tokens` for every display.
+#
+# Set `"none"` for a model or a gateway that rejects the field - and if you do, note that
+# `read_timeout` is then **raised** for you to cover `max_tokens` at 60 tokens/s, because the ceiling
+# is what bounds silence once thinking is invisible.
+# thinking_display = "summarized"
+
+# The reasoning budget for every role that does not override it: one of
+# "low", "medium", "high", "xhigh", "max". `AA_EFFORT`, or `AA_EFFORT_<ROLE>`, wins over this file;
+# an unrecognised value raises rather than falling through. **Unset by default, and unset sends
+# nothing.** When set it goes
+# out as `additionalModelRequestFields.output_config.effort` beside the `thinking` entry - Bedrock
+# refuses a top-level `effort` and refuses a thinking token budget
+# (`budget_tokens`), so a level is the one reasoning budget this model takes. It does not move
+# `max_tokens` or any timeout. The Architect's design call is where it matters (most of its
+# output tokens are reasoning); set it per role under [models.architect_design].
+# effort = "medium"
+
+
+# --- per-role overrides -----------------------------------------------------
+#
+# Uncomment only what you want to differ. A mixed configuration is a deliberate
+# cost/quality trade: a strong model for the roles that decide, a cheaper one for
+# the roles that type. Note that mixing makes a cost comparison against a
+# single-agent baseline measure model choice as well as orchestration.
+
+# [models.business]
+# id = "us.anthropic.claude-opus-4-5-20251101-v1:0"
+
+# [models.architect_design]
+# id = "us.anthropic.claude-opus-4-5-20251101-v1:0"
+#
+# **Raise this one if you raise nothing else.** The architect is the role most likely to exhaust
+# the 32,000 default - it is the heaviest call the pipeline makes (a ~7,400-token system prompt, the whole
+# requirements document, eight tool schemas, and thinking bounded by this same number). 128000 is
+# the model limit on Bedrock for opus-5; see `[models] max_tokens` above for
+# why an over-limit value is worse than a low one.
+# max_tokens = 128000
+
+# [models.developer]
+# The Developer writes tasks.md and, when implement_code is on, the code for it. Those are
+# different jobs to be cheap about: a weak model here produces a task list nothing downstream
+# reviews, because there is no review gate to catch it.
+# id = "us.anthropic.claude-sonnet-4-6"
+
+
+# --- scopes, agents, allowed operations ----------------------------------------------------------
+#
+# Everything below is commented out and written with the project file's own table names; copy what
+# you want to differ. The scope is resolved on the merged document, so a value the project file
+# writes under `[agentcore]` (the widths, the agent-arm cap) is changed in your own `[agentcore]`
+# table, not by a global key. What reaches a role container or an AgentCore session is your keys
+# resolved for that environment, never the host-only ones (interpreter, profile, host paths).
+#
+#     [local]                                  # docker backend and in-process runs only
+#     research_timeout = 600
+#
+#     [local.harness]
+#     min_free_disk_gb = 60.0
+#
+#     [agentcore]                              # AgentCore runs only
+#     max_concurrent_developers = 6            # 0 = unbounded, the project file's value there
+#     max_concurrent_researchers = 4
+#
+#     [agentcore.harness]
+#     agent_arm_timeout_s = 7200
+#
+#     [agentcore.deploy]                       # the AgentCore deploy's input - every key is in the section below
+#     image_tag = "2026-11-abc1234"
+#
+#     [agents.developer_story]                 # business, architect_design, developer, developer_story,
+#     system_prompt_file = "/abs/my-child.md"  # developer_integration, developer_test_preflight,
+#     withheld_tools = ["get_document"]        # business_research, architect_research
+#
+#     [agents.business]
+#     system_prompt = """..."""                # inline text wins over the file
+#
+#     [guardrails]
+#     tree_mutating_git = ["stash", "checkout", "switch", "restore", "reset", "clean", "rebase"]
+#
+#     [mcp_servers.lorekeeper]
+#     args = ["-m", "lorekeeper.cli", "serve"]
+#     transport = "http"                       # a hosted server, every request signed; "stdio" = a child process
+#     url = "https://<gateway-id>.gateway.bedrock-agentcore.<region>.amazonaws.com/mcp"
+#     tool_prefixes = ["<target-name>___"]     # what the gateway puts before each tool name
+#
+#     [mcp_servers.team-docs]                  # another server, for the arms it lists
+#     transport = "http"
+#     url = "https://<gateway-id>.gateway.bedrock-agentcore.<region>.amazonaws.com/mcp"
+#     tools = ["search", "read_page"]          # empty = every tool
+#     arms = ["a", "b", "x"]
+
+# --- AgentCore deploy input: [agentcore.deploy] -------------------------------------------------
+#
+# The operator's input to
+# `python -m extensions.agentcore.deploy <plan|apply|update|publish-config|status|rollback|destroy>`.
+# It lives here, in the one operator file: a deploy-only file beside the AgentCore
+# extension is refused, never read. The deploy reads the table
+# strictly: an unknown key, a value of the wrong shape, one subnet, a lifetime above the platform
+# ceiling are each refused by a message naming the key, the table and this file. Nothing here is a
+# credential - the deploy runs on your session (`.env`, it prints only the `Expiration`), the
+# runtimes run on the execution roles it creates. Your `autonomous_agent.toml` is git-ignored:
+# never commit it (the state file `extensions/agentcore/deployment.json` is git-ignored for the
+# same reason).
+#
+# **What you must write** has no sensible default: `region`, `account`,
+# `vpc_id`, `subnets`, `image_tag` and
+# a store bucket (or a local store directory). **Everything else has a default in the project
+# file** (`autonomous_agent/defaults.toml`, `[agentcore.deploy]`): `ecr_prefix`,
+# `model_ids` (empty there = the default model of `[models]`), `store_model_ids` (the store's
+# embedding model), `kms_key_arn`, `memory_expiry_days`,
+# `name_prefix`, the lifecycle; write one here only to differ. Uncomment the lines indented by five
+# spaces:
+#
+#     [agentcore.deploy]
+# Where: the one region and account every resource lives in (ECR, EFS, IAM roles, memory,
+# runtimes). The account is quoted: exactly 12 digits; a TOML integer would lose a leading zero.
+#     region = "us-east-1"
+#     account = "123456789012"
+# Network: your choices, spelled out. The deploy creates the EFS mount targets and two security
+# groups (runtime, mount target, with the 2049 rule between them) inside the VPC you name - never a
+# VPC, a subnet, a route, a NAT gateway or a VPC endpoint. Those are account decisions with a cost.
+# An EXISTING VPC (vpc-<hex>); the runtimes run in networkMode VPC inside it.
+#     vpc_id = "vpc-0123456789abcdef0"
+# At least two PRIVATE subnets of that VPC, in distinct Availability Zones (one EFS mount target
+# each; the sessions get an interface in each). Private because a session has no public address;
+# egress is yours to provide, by ONE of:
+#   - VPC interface endpoints for the services a session talks to: Bedrock runtime, ECR (api and
+#    dkr), S3 (gateway endpoint), STS, CloudWatch Logs, X-Ray and the bedrock-agentcore data plane.
+#    Private DNS on. `deploy plan` lists which of these are missing in the VPC;
+#   - or a NAT gateway on the private subnets' route table, when the account already pays for one.
+# `deploy plan` reports the missing endpoints; `deploy apply` never creates one either way.
+#     subnets = ["subnet-0123456789abcdef0", "subnet-0123456789abcdef1"]
+# Images: the five ECR repositories are <ecr_prefix>/aa-agentcore-<runtime>, and every runtime pulls
+# <account>.dkr.ecr.<region>.amazonaws.com/<ecr_prefix>/aa-agentcore-<runtime>:<image_tag>. The
+# prefix is a lowercase ECR namespace (letters, digits, `.`, `_`, `-`; `/` between levels).
+#     ecr_prefix = "aa"
+# The tag extensions/agentcore/images/build.sh gave the images: <YYYY-MM>-<git short sha>. `deploy
+# update` pushes and re-points the runtimes at a new tag; `latest` works but hides what is running.
+#     image_tag = "2026-10-abc1234"
+# Extra distributions: directories of the checkout (or absolute paths), each holding its own
+# pyproject.toml, that `deploy apply` and `deploy update` pass to the image script; each is installed
+# into the orchestrator image only, and `deploy plan` lists them. Empty in the project file. The
+# script's AA_IMAGE_EXTRA_DISTS (colon-separated), when set, replaces this list.
+#     extra_dists = ["plugins/my-plugin"]
+# Models: the Bedrock model ids (or inference profile ids) the roles call. Every execution role is
+# granted bedrock:InvokeModel* on exactly these - a model that is not listed is refused at the
+# call. List every id the configuration or the overrides may select. (The
+# code's role defaults and the agent arms' default are granted as well, listed here or not;
+# `deploy plan` names a role default this list lacks.)
+#     model_ids = ["us.anthropic.claude-fable-5-2"]
+# Store search: the embedding model the Lorekeeper store server embeds a query
+# with. Every execution role is granted bedrock:InvokeModel on exactly these (the inference profile
+# and the foundation model it routes to) - without it the hosted store server logs `Query embedding
+# failed, falling back to substring` and searches by substring. The project file's default is the
+# store server's own default; write the key only when your store was ingested with another model.
+#     store_model_ids = ["global.cohere.embed-v4:0"]
+# Encryption: a KMS KEY ARN (arn:aws:kms:<region>:<account>:key/<id>; not an alias) for the EFS
+# file system and the memory resource. Empty means the AWS-owned keys of each service.
+#     kms_key_arn = ""
+# Memory: how long the memory resource keeps an event, in days (3-365). Memory is
+# invocation-scoped by default; this is retention, not scope.
+#     memory_expiry_days = 30
+# Naming: the prefix of the roles, the security groups and the file system. 1-12 lowercase letters
+# and digits, letter first. Change it only to run two deployments side by side in one account.
+#     name_prefix = "aa"
+#
+# The Lorekeeper store the in-image servers read (the keys of
+# autonomous_agent.credentials.STORE_KEYS, the same ones the docker backend passes into a
+# container). Only these keys are admitted: the profile, the interpreter and a corpus cache path are the
+# operator box's and never enter a session. The bucket names here are exactly what the execution
+# roles' S3 read is granted on. The knowledge-base bucket is required unless
+# LOREKEEPER_LOCAL_KB_DIR is set instead - a local store directory rides only when no bucket is
+# named, and on AgentCore it has to be a path the session can see (under the shared file system):
+#   LOREKEEPER_LOCAL_KB_DIR = "/mnt/aa/corpora/lorekeeper-kb"
+#     [agentcore.deploy.store]
+#     LOREKEEPER_S3_KB_BUCKET = "my-lorekeeper-kb"
+#     LOREKEEPER_AWS_REGION = "us-east-1"
+#     LOREKEEPER_S3_VECTOR_BUCKET = "my-lorekeeper-vectors"
+#
+# Tags put on every resource the deploy creates (string keys and values; AWS limits: key 128, value
+# 256 characters). An empty table = no tags.
+#     [agentcore.deploy.tags]
+#     project = "autonomous-agent"
+#     owner = "operator"
+#
+# Session lifecycle (lifecycleConfiguration on every runtime), in seconds, both at least 60. A
+# session with no invocation for `idle_timeout_s` is ended; `max_lifetime_s` is the hard ceiling of
+# a session's life - at most 28800 (8 hours, the platform maximum). The orchestrator refuses a
+# declared budget above this minus a 600 s margin, so a shorter lifetime here shortens the longest
+# run you can declare.
+#     [agentcore.deploy.lifecycle]
+#     idle_timeout_s = 900
+#     max_lifetime_s = 28800
+# --- end of [agentcore.deploy] ------------------------------------------------------------------
+
+# --- Corpus registrations -------------------------------------------------------------------------
+# `autonomous-agent add-corpus --hyperspace <id> | --space <space id>` writes one registration file per
+# corpus here; every launcher resolves `--corpus <name>` from it. A path
+# of this machine: it never travels to AgentCore (the registration itself does, with the launch).
+# Default `~/.config/autonomous-agent/corpora`; `AA_CORPUS_REGISTRY_DIR` wins over both.
+# [harness]
+# corpus_registry_dir = "~/.config/autonomous-agent/corpora"
+
+# --- Image registry -------------------------------------------------------------------------------
+# Every image build pushes what it built to this ECR registry and builds each child on the parent it
+# pushed there, so no parent image can resolve to another registry. Leave it unset to use
+# `<account>.dkr.ecr.<region>.amazonaws.com` of `[agentcore.deploy]`; write it when you build without
+# that table. `AA_IMAGE_REGISTRY` wins over both. With no registry a build is refused before it starts.
+# [harness.images]
+# registry = "<account-id>.dkr.ecr.<region>.amazonaws.com"

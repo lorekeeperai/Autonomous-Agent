@@ -1,0 +1,8 @@
+{"node": "role", "phase": "settings", "role": "developer[S-1]", "model_id": "sample-model-1", "effort": "medium", "max_tokens": 80000, "at": 1700000061.5}
+{"node": "tool", "phase": "attempt", "role": "developer[S-1]", "seq": 1, "tool": "search_code", "args": {"query": "ListService", "space_ids": ["sample-estate@main"]}, "at": 1700000063.0}
+{"node": "tool", "phase": "result", "role": "developer[S-1]", "seq": 1, "tool": "search_code", "ok": true, "elapsed_s": 0.4, "chars": 640, "at": 1700000064.5}
+{"node": "tool", "phase": "attempt", "role": "developer[S-1]", "seq": 2, "tool": "sandbox_file_editor", "args": {"command": "str_replace", "path": "svc-list/src/main/java/sample/list/ListService.java"}, "at": 1700000066.0}
+{"node": "tool", "phase": "result", "role": "developer[S-1]", "seq": 2, "tool": "sandbox_file_editor", "ok": true, "elapsed_s": 0.4, "chars": 640, "at": 1700000067.5}
+{"node": "tool", "phase": "attempt", "role": "developer[S-1]", "seq": 3, "tool": "sandbox_shell", "args": {"command": "mvn -o -q -pl svc-list test"}, "at": 1700000069.0}
+{"node": "tool", "phase": "result", "role": "developer[S-1]", "seq": 3, "tool": "sandbox_shell", "ok": true, "elapsed_s": 0.4, "chars": 1200, "at": 1700000070.5}
+{"node": "model", "phase": "exit", "role": "developer[S-1]", "stop_reason": "end_turn", "elapsed_s": 9.1, "usage": {"input": 6, "output": 880, "cache_read": 5200, "cache_write": 1900}, "at": 1700000072.0}

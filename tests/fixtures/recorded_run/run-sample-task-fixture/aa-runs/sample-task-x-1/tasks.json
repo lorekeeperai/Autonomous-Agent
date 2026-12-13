@@ -1,0 +1,157 @@
+{
+ "markdown": "# Implementation Plan\n\n## Tasks\n\n- [x] S-1.1. Count the entries and refuse past the cap\n- [x] S-1.2. Cover the refusal in ListServiceCapTest\n- [x] S-2.1. Map ListFullException to the refusal answer\n- [x] S-2.2. Cover the message in ListControllerTest\n- [x] S-3.1. Add ListLimits reading list.max-entries\n- [x] S-3.2. Cover the default and a configured cap in ListLimitsTest\n",
+ "tasks": [
+  {
+   "id": "S-1.1",
+   "title": "Count the entries and refuse past the cap",
+   "requirement_ids": [
+    "R1"
+   ],
+   "story_ids": [
+    "S-1"
+   ],
+   "steps": [],
+   "depends_on": [],
+   "optional": false,
+   "done": true
+  },
+  {
+   "id": "S-1.2",
+   "title": "Cover the refusal in ListServiceCapTest",
+   "requirement_ids": [
+    "R1"
+   ],
+   "story_ids": [
+    "S-1"
+   ],
+   "steps": [],
+   "depends_on": [
+    "S-1.1"
+   ],
+   "optional": false,
+   "done": true
+  },
+  {
+   "id": "S-2.1",
+   "title": "Map ListFullException to the refusal answer",
+   "requirement_ids": [
+    "R2"
+   ],
+   "story_ids": [
+    "S-2"
+   ],
+   "steps": [],
+   "depends_on": [
+    "S-1.1"
+   ],
+   "optional": false,
+   "done": true
+  },
+  {
+   "id": "S-2.2",
+   "title": "Cover the message in ListControllerTest",
+   "requirement_ids": [
+    "R2"
+   ],
+   "story_ids": [
+    "S-2"
+   ],
+   "steps": [],
+   "depends_on": [
+    "S-2.1"
+   ],
+   "optional": false,
+   "done": true
+  },
+  {
+   "id": "S-3.1",
+   "title": "Add ListLimits reading list.max-entries",
+   "requirement_ids": [
+    "R3"
+   ],
+   "story_ids": [
+    "S-3"
+   ],
+   "steps": [],
+   "depends_on": [],
+   "optional": false,
+   "done": true
+  },
+  {
+   "id": "S-3.2",
+   "title": "Cover the default and a configured cap in ListLimitsTest",
+   "requirement_ids": [
+    "R3"
+   ],
+   "story_ids": [
+    "S-3"
+   ],
+   "steps": [],
+   "depends_on": [
+    "S-3.1"
+   ],
+   "optional": false,
+   "done": true
+  }
+ ],
+ "guidance": {
+  "queries": [
+   "list entry cap",
+   "ListService addEntry"
+  ],
+  "sources": [
+   "sample-estate@main::sample.list.ListService.addEntry#1:0a1b",
+   "svc-list/src/main/java/sample/list/ListService.java"
+  ],
+  "fallback_used": false,
+  "fallback_file": null,
+  "summary": "The list service owns the entries of a customer's list; one method adds an entry."
+ },
+ "blast_radius": {
+  "changed": [
+   "sample-estate@main::sample.list.ListService.addEntry#1:0a1b"
+  ],
+  "traced": [
+   "sample-estate@main::sample.list.ListService.addEntry#1:0a1b"
+  ],
+  "impacts": [],
+  "summary": "Only the list service adds entries; no other service calls the method."
+ },
+ "implemented": true,
+ "implementation": {
+  "requirement_ids": [
+   "R1",
+   "R2",
+   "R3"
+  ],
+  "files_added": [
+   "svc-list/src/main/java/sample/list/ListFullException.java",
+   "svc-list/src/main/java/sample/list/ListLimits.java",
+   "svc-list/src/test/java/sample/list/ListServiceCapTest.java",
+   "svc-list/src/test/java/sample/list/ListLimitsTest.java"
+  ],
+  "files_modified": [
+   "svc-list/src/main/java/sample/list/ListService.java",
+   "svc-list/src/main/java/sample/list/ListController.java",
+   "svc-list/src/test/java/sample/list/ListControllerTest.java"
+  ],
+  "tests_added": [
+   "svc-list/src/test/java/sample/list/ListServiceCapTest.java",
+   "svc-list/src/test/java/sample/list/ListLimitsTest.java"
+  ],
+  "test_command": "mvn -o -pl svc-list test",
+  "repaired_tests": []
+ },
+ "unfinished": [],
+ "deviations": [],
+ "verification": {
+  "built": true,
+  "tests_run": 9,
+  "tests_failed": 0,
+  "failing": [],
+  "repaired": [],
+  "module_scope": [
+   "svc-list"
+  ]
+ }
+}

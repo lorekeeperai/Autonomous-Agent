@@ -1,0 +1,1438 @@
+# Project configuration: every default, global first, then [local] and [agentcore].
+# A key in [local] or [agentcore] replaces the same global key there.
+# The operator's autonomous_agent.toml overlays this file; environment variables win.
+
+# Where role agents run: docker (local) or agentcore.
+agent_backend = "docker"
+# Run mode: autonomous or interactive.
+mode = "autonomous"
+# Must-have: interpreter serving Lorekeeper; no default.
+lorekeeper_python = ""
+# Must-have: AWS region of Bedrock calls; no default.
+aws_region = ""
+# AWS profile of deploy and client tools; empty = default.
+aws_profile = ""
+# Orchestrator runtime ARN the client calls; empty = deployment record.
+orchestrator_runtime_arn = ""
+# Directory holding one run directory per execution.
+runs_dir = "runs"
+# Must-have: directory receiving each execution's artifacts; no default.
+artifacts_dir = ""
+# Developer writes code, not only the plan.
+implement_code = false
+# Each role runs in its own container.
+contained_roles = true
+# One Developer child per story.
+fan_out_developers = true
+# Developer children at once; 0 = unbounded.
+max_concurrent_developers = 10
+# Retries of a failed Developer child.
+developer_retries = 2
+# Concurrent builds; 0 = half the cores.
+max_concurrent_builds = 0
+# Measure the test baseline before any change.
+test_preflight = true
+# Design roles dispatch researchers.
+distributed_research = true
+# Researchers at once.
+max_concurrent_researchers = 10
+# Retries of a failed researcher.
+research_retries = 1
+# Seconds one researcher may run.
+research_timeout = 900
+# Research jobs per dispatch.
+research_max_jobs = 8
+# Research dispatches per design role.
+research_max_dispatches = 1
+# Business research digests are handed to the Architect.
+research_business_digests = true
+# Research jobs per repository the questions name; 0 = uncapped.
+research_jobs_per_repository = 2
+# The Architect may read the working copy's files.
+design_source_read = false
+# Stories of one in-module chain merged; 0 = off.
+merge_module_chain_max = 3
+# Criteria per clause before one re-ask; 0 = off.
+criteria_per_clause_max = 3.0
+# One re-ask of an over-budget story description.
+description_budget_reask = true
+# Identical failures before a tool is withdrawn; 0 = off.
+tool_failure_limit = 2
+# Seconds a request may wait before a finding; 0 off.
+held_request_seconds = 30
+# The preflight publishes a build recipe that sessions use.
+build_recipe = true
+# Consumer lookups per story.
+emits_lookup_max = 24
+# Consumer lookups per design.
+emits_lookup_design_max = 48
+# Blast-radius pages fetched before the design.
+blast_radius_prefetch_max = 8
+# Directory of the estate's bare mirrors; empty = none.
+estate_source = ""
+# File listing the estate's repository names; empty = none.
+estate_names_file = ""
+# Long documents are authored in segments.
+segment_authoring = true
+# Stories detailed per segment call.
+segment_batch = 3
+# Segment calls at once.
+segment_width = 10
+# Output ceiling of one segment call.
+segment_max_tokens = 64000
+# Output ceiling of the sketch call.
+sketch_max_tokens = 80000
+# Bound tool results kept in a role's context.
+bound_context = true
+# Tokens at which a child clears turns; 0 = off.
+child_context_clear_at = 0
+# Recent turns kept when clearing.
+child_context_keep_turns = 8
+# Seconds the whole graph may run.
+execution_timeout = 3600
+# Most seconds the budget may grow to; 0 = timeout.
+execution_ceiling = 0
+# Seconds one contained agent may run; 0 = remaining budget.
+agent_timeout_s = 0
+# Seconds reserved per story depth level.
+story_floor_s = 1200
+# Seconds reserved for the integration pass.
+integration_floor_s = 900
+# Seconds one integration-pass shell call may run.
+integration_shell_timeout = 3600
+# Seconds cap of a repeated integration call.
+integration_call_max_s = 1200
+# Repeated call's cap as a multiple of its first run.
+repeat_call_multiple = 4
+# Least seconds a repeated call is given.
+repeat_call_floor_s = 300
+# Seconds one story child's shell call may run.
+child_shell_timeout_s = 900
+# Guardrail refusals before the stage ends.
+max_soft_refusals = 3
+# Running container to attach to; empty = none.
+sandbox_container = ""
+# Image to create the sandbox from; empty = none.
+sandbox_image = ""
+# Extra HOST:CONTAINER cache mount; empty = none.
+sandbox_cache_mount = ""
+# Maven repository mounted into agents; empty = none.
+maven_cache_dir = ""
+# npm cache mounted into agents; empty = none.
+npm_cache_dir = ""
+# Build toolchain: maven or node.
+toolchain = "maven"
+# Telemetry detail: off, summary or detailed.
+observability_detail = "detailed"
+
+# Model settings for every role unless overridden per role.
+[models]
+# Bedrock model id of every role.
+default = "us.anthropic.claude-fable-5-2"
+# Sampling temperature; empty sends none.
+temperature = ""
+# Output ceiling, thinking included.
+max_tokens = 80000
+# Output ceiling of a role without a table.
+unlisted_role_max_tokens = 32000
+# Bedrock prompt caching.
+cache = true
+# Thinking on the wire: summarized, omitted or none.
+thinking_display = "summarized"
+# Reasoning effort; empty sends none.
+effort = "medium"
+# Seconds of socket silence allowed.
+read_timeout = 600
+# Attempts of one model call.
+retry_attempts = 2
+# Least attempts a setting may ask for.
+min_retry_attempts = 1
+# Attempts on a 503 or throttling.
+service_retry_attempts = 6
+# Slowest output rate the read timeout assumes.
+min_output_tokens_per_s = 60
+# Seconds added to the computed read timeout.
+read_timeout_headroom_s = 120
+
+# Solutions-Architect overrides.
+[models.architect_design]
+# Seconds of socket silence allowed for the design call.
+read_timeout = 900
+
+# Request shape this model family accepts.
+[model_families.claude-fable-5-2]
+# Accepts a reasoning effort.
+effort = true
+# Accepts adaptive thinking.
+adaptive_thinking = true
+# Model's output limit; 0 = no clamp.
+max_output_tokens = 0
+
+# Request shape this model family accepts.
+[model_families.claude-fable-5-1]
+# Accepts a reasoning effort.
+effort = true
+# Accepts adaptive thinking.
+adaptive_thinking = true
+# Model's output limit; 0 = no clamp.
+max_output_tokens = 0
+
+# Request shape this model family accepts.
+[model_families.claude-fable-5]
+# Accepts a reasoning effort.
+effort = true
+# Accepts adaptive thinking.
+adaptive_thinking = true
+# Model's output limit; 0 = no clamp.
+max_output_tokens = 0
+
+# Request shape this model family accepts.
+[model_families.claude-opus-5-5]
+# Accepts a reasoning effort.
+effort = true
+# Accepts adaptive thinking.
+adaptive_thinking = true
+# Model's output limit; 0 = no clamp.
+max_output_tokens = 0
+
+# Request shape this model family accepts.
+[model_families.claude-opus-5]
+# Accepts a reasoning effort.
+effort = true
+# Accepts adaptive thinking.
+adaptive_thinking = true
+# Model's output limit; 0 = no clamp.
+max_output_tokens = 0
+
+# Request shape this model family accepts.
+[model_families.claude-sonnet-5]
+# Accepts a reasoning effort.
+effort = true
+# Accepts adaptive thinking.
+adaptive_thinking = true
+# Model's output limit; 0 = no clamp.
+max_output_tokens = 0
+
+# Request shape this model family accepts.
+[model_families.claude-sonnet-5-5]
+# Accepts a reasoning effort.
+effort = true
+# Accepts adaptive thinking.
+adaptive_thinking = true
+# Model's output limit; 0 = no clamp.
+max_output_tokens = 0
+
+# Request shape this model family accepts.
+[model_families.claude-haiku-4-5]
+# Accepts a reasoning effort.
+effort = false
+# Accepts adaptive thinking.
+adaptive_thinking = false
+# Model's output limit; 0 = no clamp.
+max_output_tokens = 64000
+
+# Container image of each role.
+[role_images]
+# Image of the Business Agent.
+business = "aa-business:2026-09"
+# Image of the Solutions-Architect.
+architect_design = "aa-architect:2026-09"
+# Image of every Developer agent.
+developer = "aa-developer:2026-09"
+
+# Limits on the shape of a design.
+[design.shape]
+# Deepest story dependency chain.
+max_depth = 3
+# Most P0 stories.
+max_p0 = 1
+# Most files a P0 story writes.
+p0_max_files = 5
+# Most tasks in a P0 story.
+p0_max_tasks = 6
+# Most tasks in any story.
+max_tasks = 12
+
+# The maven toolchain.
+[toolchains.maven]
+# Command testing one module or repository.
+test_literal = "mvn -o -q -pl <module> -am test"
+# Command testing the whole tree.
+whole_literal = "mvn -o -fae test"
+# Where test reports are written.
+report_globs = ["**/target/surefire-reports/TEST-*.xml"]
+# Environment variable naming the dependency cache.
+cache_env = "AA_MAVEN_CACHE_DIR"
+# Dependency cache path inside a container.
+cache_container_dir = "/home/agent/.m2"
+# Image for gates and the default sandbox.
+sandbox_image = "maven:3.9.9-amazoncorretto-21"
+# Directory put first on PATH; empty = none.
+path_prefix = ""
+# Directories holding build output.
+build_output_dirs = ["target"]
+
+# The node toolchain.
+[toolchains.node]
+# Command testing one module or repository.
+test_literal = "npm run test:unit"
+# Command testing the whole tree.
+whole_literal = "npm run test:unit"
+# Where test reports are written.
+report_globs = ["**/test/results/*.xml", "**/junit*.xml", "**/xunit*.xml"]
+# Environment variable naming the dependency cache.
+cache_env = "AA_NPM_CACHE_DIR"
+# Dependency cache path inside a container.
+cache_container_dir = "/home/agent/.npm"
+# Image for gates and the default sandbox.
+sandbox_image = "node:24-bookworm"
+# Node majors an .nvmrc may select for the gate.
+gate_majors = [18, 20, 22, 24]
+# Directory put first on PATH; empty = none.
+path_prefix = "/opt/node24/bin"
+# Directories holding build output.
+build_output_dirs = ["node_modules", "dist", "build", "coverage"]
+
+# How a role or arm container is run.
+[containers]
+# Parent image of the role images.
+base_image = "aa-base:2026-09"
+# uid:gid the container runs as.
+user = "1000:1000"
+# Most processes in a container.
+pids_limit = 512
+# Root file system is read-only.
+read_only = true
+# Capabilities dropped.
+cap_drop = ["ALL"]
+# Security options.
+security_opt = ["no-new-privileges"]
+# Mount options of /tmp.
+tmp_tmpfs_options = "rw,exec,nosuid,size=4g"
+# Mount options of the home cache.
+cache_tmpfs_options = "rw,nosuid,uid=1000,gid=1000,mode=0755"
+# Command keeping a run container alive.
+keep_alive_command = ["sleep", "infinity"]
+# Workspace path inside a container.
+workspace = "/workspace"
+# Agent input and output path.
+agent_dir = "/agent"
+# Shared workspace path.
+shared = "/shared"
+# Home directory.
+home = "/home/agent"
+# Maven repository path.
+m2 = "/home/agent/.m2"
+# npm cache path.
+npm = "/home/agent/.npm"
+# Claude Code configuration path of an arm.
+config_dir = "/home/agent/claude-config"
+# Read-only directory of per-trial files.
+etc = "/etc/arm"
+# Temporary directory.
+tmp = "/tmp"
+# uv cache used by tool servers.
+uv_cache_dir = "/tmp/uv-cache"
+# JAVA_HOME.
+java_home = "/usr/lib/jvm/java-21-amazon-corretto"
+# PATH.
+path = "/opt/aa/venv/bin:/home/agent/.local/bin:/opt/maven/bin:/usr/local/go/bin:/usr/local/bin:/usr/bin:/bin"
+# LANG.
+lang = "C.UTF-8"
+# Interpreter serving Lorekeeper inside an image.
+lorekeeper_python = "/usr/bin/python3.12"
+# Interpreter running the agent.
+agent_python = "/opt/aa/venv/bin/python"
+# Container label carrying the run id.
+run_label = "aa.run_id"
+# Prefix of every container name.
+name_prefix = "aa-"
+
+# The shell sandbox of the Developer family.
+[sandbox]
+# Container CLI; empty = first candidate found.
+runtime = ""
+# Container CLIs tried in order.
+runtime_candidates = ["docker", "/Applications/Finch/bin/finch", "finch", "nerdctl", "podman"]
+# Directory commands run in.
+working_dir = "/workspace"
+# Longest seconds a command may ask for.
+command_timeout_s = 900
+# Seconds a command gets when it names none.
+shell_default_timeout_s = 120
+# Seconds between timeout and kill.
+timeout_grace_s = 5
+# Characters per file-write chunk.
+write_chunk_chars = 60000
+# Seconds between build-slot polls.
+slot_poll_s = 0.2
+# Seconds the test preflight may run.
+test_preflight_timeout_s = 1800
+
+# How contained agents are launched and watched.
+[dispatcher]
+# Seconds between liveness polls.
+poll_s = 1.0
+# Seconds waited for an exited agent's files.
+exit_settle_s = 30.0
+# Characters of stderr kept.
+stderr_tail_chars = 8192
+
+# Bounds on what stays in a role's context.
+[context]
+# First lines of shell output kept.
+shell_head_lines = 40
+# Last lines of shell output kept.
+shell_tail_lines = 40
+# Characters of shell output kept.
+shell_max_chars = 6000
+# Lines kept around a level line.
+shell_context_lines = 3
+# Stack frames kept.
+shell_max_trace_frames = 20
+# Characters of stderr kept.
+shell_stderr_max_chars = 4000
+# Characters of a fetched document kept.
+document_max_chars = 12000
+# Characters of a shared page kept.
+shared_read_max_chars = 40000
+# Characters of a result summary.
+summary_max_chars = 160
+# Characters of a shared page's head.
+shared_page_head_chars = 8000
+
+# Backoff of model-call retries and re-asks.
+[retry]
+# First wait before a retry.
+initial_delay_s = 4
+# Longest wait before a retry.
+max_delay_s = 240
+# First wait after a service error.
+service_initial_delay_s = 8
+# Longest wait after a service error.
+service_max_delay_s = 120
+# Random share added to a service wait.
+service_jitter = 0.25
+# Most seconds waited per call on service errors.
+service_max_wait_s = 300
+# Repairs of a refused request.
+max_request_fixes = 1
+# Attempts of one stage.
+stage_attempts = 2
+# Re-asks for a missing structured output.
+max_reasks = 2
+
+# Budgets of researchers and store lookups.
+[research]
+# Tokens of notes one researcher returns.
+notes_budget_tokens = 10000
+# Queries listed in a dispatch event.
+dispatch_event_queries = 20
+# Seconds between broker polls.
+broker_poll_s = 1.0
+# Seconds added to the broker's wait.
+broker_slack_s = 60.0
+# Blast-radius fetches at once.
+blast_radius_width = 5
+# Seconds between blast-radius page polls.
+blast_radius_poll_s = 0.5
+# Seconds waited for a blast-radius page.
+blast_radius_wait_s = 120.0
+
+# Telemetry export.
+[observability]
+# OTel service name.
+service_name = "autonomous-agent"
+# Exporter kinds known.
+exporters = ["adot", "otlp", "none"]
+
+# USD per million tokens.
+[pricing.claude-fable-5-2]
+# Input tokens.
+input = 8.8
+# Output tokens.
+output = 44.0
+# Cache-read tokens.
+cache_read = 0.22
+# Cache-write tokens.
+cache_write = 11.0
+
+# USD per million tokens.
+[pricing.claude-fable-5-1]
+# Input tokens.
+input = 11.0
+# Output tokens.
+output = 55.0
+# Cache-read tokens.
+cache_read = 0.275
+# Cache-write tokens.
+cache_write = 13.75
+
+# USD per million tokens.
+[pricing.claude-opus-5-5]
+# Input tokens.
+input = 4.4
+# Output tokens.
+output = 22.0
+# Cache-read tokens.
+cache_read = 0.22
+# Cache-write tokens.
+cache_write = 5.5
+
+# USD per million tokens.
+[pricing.claude-sonnet-5]
+# Input tokens.
+input = 2.2
+# Output tokens.
+output = 11.0
+# Cache-read tokens.
+cache_read = 0.22
+# Cache-write tokens.
+cache_write = 2.75
+
+# USD per million tokens.
+[pricing.claude-haiku-4-5]
+# Input tokens.
+input = 1.1
+# Output tokens.
+output = 5.5
+# Cache-read tokens.
+cache_read = 0.11
+# Cache-write tokens.
+cache_write = 1.375
+
+# How the agent arms' CLI reaches the model.
+[arm_provider]
+# Oldest CLI that serves the default model.
+min_cli_version = "2.1.286"
+# Refuse a launch whose CLI cannot be judged.
+cli_not_judged_refuses = false
+# CLAUDE_CODE_USE_BEDROCK value.
+use_bedrock = "1"
+
+# The Lorekeeper MCP server the roles read.
+[mcp_servers.lorekeeper]
+# Server command; empty = lorekeeper_python.
+command = ""
+# Server arguments.
+args = ["-m", "lorekeeper.cli", "serve"]
+# Transport: "stdio" child process, "http" hosted.
+transport = "stdio"
+# Hosted server address.
+url = ""
+# Signing region; empty = the URL's.
+region = ""
+# SigV4 service name of a hosted server.
+service = "bedrock-agentcore"
+# Hosted kind, "gateway" or "runtime"; empty = from URL.
+target = ""
+# Granted resource ARN; empty = from URL.
+arn = ""
+# Prefixes a hosted server puts on tool names.
+tool_prefixes = []
+# Environment variable prefixes passed to the server.
+env_prefixes = ["LOREKEEPER_", "AWS_"]
+# Read tools of the Architect and Developers.
+tools = [
+    "list_repositories",
+    "search_spaces",
+    "get_space_overview",
+    "search_code",
+    "get_component",
+    "get_file_components",
+    "trace_dependencies",
+    "find_call_chain",
+    "space_blast_radius",
+]
+# Read tools of the Business Agent.
+business_tools = [
+    "list_repositories",
+    "search_spaces",
+    "get_space_overview",
+    "search_code",
+    "get_component",
+    "space_blast_radius",
+]
+# Store settings passed into containers.
+store_keys = ["LOREKEEPER_S3_KB_BUCKET", "LOREKEEPER_AWS_REGION", "LOREKEEPER_S3_VECTOR_BUCKET"]
+# Local store setting used without a bucket.
+store_local_key = "LOREKEEPER_LOCAL_KB_DIR"
+# Variables that never enter a container.
+host_only_env = ["LOREKEEPER_AWS_PROFILE", "LOREKEEPER_PYTHON"]
+
+# The Business Agent: writes requirements.md.
+[agents.business]
+# Prompt file, relative to the package.
+system_prompt_file = "grounding/prompts/business.md"
+# Prompt section added when research is distributed.
+research_section_file = "grounding/prompts/business_research_section.md"
+# Approved tools; run conditions decide which exist.
+tools = [
+    "list_repositories",
+    "search_spaces",
+    "get_space_overview",
+    "search_code",
+    "get_component",
+    "space_blast_radius",
+    "resolve_gap",
+    "dispatch_research",
+    "shared_read",
+    "shared_write",
+    "shared_list",
+    "blast_radius_of",
+]
+# Tools never handed to this agent.
+withheld_tools = []
+# Tool-name prefixes never handed to this agent.
+withheld_prefixes = ["mcp__"]
+# A refusal cancels the call instead of ending the stage.
+soft_guardrails = false
+
+# The Solutions-Architect: writes design.md.
+[agents.architect_design]
+# Prompt file, relative to the package.
+system_prompt_file = "grounding/prompts/architect_design.md"
+# Prompt section added when research is distributed.
+research_section_file = "grounding/prompts/architect_research_section.md"
+# Approved tools; run conditions decide which exist.
+tools = [
+    "list_repositories",
+    "search_spaces",
+    "get_space_overview",
+    "search_code",
+    "get_component",
+    "get_file_components",
+    "trace_dependencies",
+    "find_call_chain",
+    "space_blast_radius",
+    "dispatch_research",
+    "shared_read",
+    "shared_write",
+    "shared_list",
+    "blast_radius_of",
+    "source_read",
+]
+# Tools never handed to this agent.
+withheld_tools = []
+# Tool-name prefixes never handed to this agent.
+withheld_prefixes = ["mcp__"]
+# A refusal cancels the call instead of ending the stage.
+soft_guardrails = false
+
+# The whole-run Developer: writes tasks.md and code.
+[agents.developer]
+# Prompt file, relative to the package.
+system_prompt_file = "grounding/prompts/developer.md"
+# Approved tools; run conditions decide which exist.
+tools = [
+    "list_repositories",
+    "search_spaces",
+    "get_space_overview",
+    "search_code",
+    "get_component",
+    "get_file_components",
+    "trace_dependencies",
+    "find_call_chain",
+    "space_blast_radius",
+    "file_editor",
+    "sandbox_shell",
+    "sandbox_file_editor",
+    "shared_read",
+    "shared_write",
+    "shared_list",
+    "blast_radius_of",
+]
+# Tools never handed to this agent.
+withheld_tools = []
+# Tool-name prefixes never handed to this agent.
+withheld_prefixes = []
+# A refusal cancels the call instead of ending the stage.
+soft_guardrails = true
+
+# One Developer child per story.
+[agents.developer_story]
+# Prompt file, relative to the package.
+system_prompt_file = "grounding/prompts/developer.md"
+# Approved tools; run conditions decide which exist.
+tools = [
+    "list_repositories",
+    "search_spaces",
+    "get_space_overview",
+    "search_code",
+    "get_component",
+    "get_file_components",
+    "trace_dependencies",
+    "find_call_chain",
+    "space_blast_radius",
+    "file_editor",
+    "sandbox_shell",
+    "sandbox_file_editor",
+    "shared_read",
+    "shared_write",
+    "shared_list",
+    "blast_radius_of",
+]
+# Tools never handed to this agent.
+withheld_tools = [
+    "find_call_chain",
+    "get_document",
+    "get_space_overview",
+    "git_fetch",
+    "space_blast_radius",
+]
+# Tool-name prefixes never handed to this agent.
+withheld_prefixes = ["mcp__"]
+# A refusal cancels the call instead of ending the stage.
+soft_guardrails = true
+
+# The Developer's integration pass over the whole tree.
+[agents.developer_integration]
+# Prompt file, relative to the package.
+system_prompt_file = "grounding/prompts/developer_integration.md"
+# Approved tools; run conditions decide which exist.
+tools = [
+    "list_repositories",
+    "search_spaces",
+    "get_space_overview",
+    "search_code",
+    "get_component",
+    "get_file_components",
+    "trace_dependencies",
+    "find_call_chain",
+    "space_blast_radius",
+    "file_editor",
+    "sandbox_shell",
+    "sandbox_file_editor",
+    "shared_read",
+    "shared_write",
+    "shared_list",
+    "blast_radius_of",
+]
+# Tools never handed to this agent.
+withheld_tools = ["get_document"]
+# Tool-name prefixes never handed to this agent.
+withheld_prefixes = ["mcp__"]
+# A refusal cancels the call instead of ending the stage.
+soft_guardrails = true
+
+# Measures the test baseline before any change.
+[agents.developer_test_preflight]
+# Prompt file, relative to the package.
+system_prompt_file = "grounding/prompts/developer_test_preflight.md"
+# Prompt file for the Node toolchain.
+system_prompt_file_node = "grounding/prompts/developer_test_preflight_node.md"
+# Approved tools; run conditions decide which exist.
+tools = ["sandbox_shell", "sandbox_file_editor"]
+# Tools never handed to this agent.
+withheld_tools = []
+# Tool-name prefixes never handed to this agent.
+withheld_prefixes = []
+# A refusal cancels the call instead of ending the stage.
+soft_guardrails = true
+
+# A researcher working for the Business Agent.
+[agents.business_research]
+# Prompt file, relative to the package.
+system_prompt_file = "grounding/prompts/business_research.md"
+# Approved tools; run conditions decide which exist.
+tools = [
+    "list_repositories",
+    "search_spaces",
+    "get_space_overview",
+    "search_code",
+    "get_component",
+    "space_blast_radius",
+    "blast_radius_of",
+]
+# Tools never handed to this agent.
+withheld_tools = []
+# Tool-name prefixes never handed to this agent.
+withheld_prefixes = []
+# A refusal cancels the call instead of ending the stage.
+soft_guardrails = false
+
+# A researcher working for the Solutions-Architect.
+[agents.architect_research]
+# Prompt file, relative to the package.
+system_prompt_file = "grounding/prompts/architect_research.md"
+# Approved tools; run conditions decide which exist.
+tools = [
+    "list_repositories",
+    "search_spaces",
+    "get_space_overview",
+    "search_code",
+    "get_component",
+    "get_file_components",
+    "trace_dependencies",
+    "find_call_chain",
+    "space_blast_radius",
+    "blast_radius_of",
+]
+# Tools never handed to this agent.
+withheld_tools = []
+# Tool-name prefixes never handed to this agent.
+withheld_prefixes = []
+# A refusal cancels the call instead of ending the stage.
+soft_guardrails = false
+
+# Operations the Guardrail allows and refuses.
+[guardrails]
+# Shell rules applied; remove one to disable it.
+rules = ["git", "install", "background", "efs", "threads", "find", "wait", "clone", "scope"]
+# Rules whose first refusal is not counted.
+newly_read_rules = ["background", "install", "scope", "threads"]
+# git verbs refused in a shared tree.
+tree_mutating_git = ["stash", "checkout", "switch", "restore", "reset", "clean"]
+# git stash verbs still allowed.
+stash_inspection = ["list", "show"]
+# file_editor commands that only read.
+read_only_file_editor_commands = ["view"]
+# Tool arguments checked as paths.
+path_keys = ["path", "file_path", "filename", "paths", "directory", "cwd"]
+# Tool arguments checked as shell commands.
+command_keys = ["command"]
+# Derived tools withdrawn after repeated identical failures.
+breaker_tools = ["blast_radius_of"]
+# Tools that run shell commands.
+shell_tools = ["sandbox_shell", "bash", "shell"]
+# Temporary directories a shell may use.
+temporary_roots = ["/tmp", "/var/tmp"]
+# Directory of read-only dependency clones.
+scratch_dir = "scratch"
+# Path segment a misplaced read is re-anchored at.
+relocation_anchor = "workspace"
+# Directories a relocation search skips.
+relocation_skip_dirs = [".git", ".venv", "node_modules", "target"]
+# Candidates named in a relocation refusal.
+relocation_candidates_named = 3
+# Characters of a refused command recorded.
+refused_command_chars = 4000
+# Directory depth searched for build roots.
+build_root_depth = 6
+# Directories visited searching build roots.
+build_root_walk_limit = 4000
+# Directories a build-root search skips.
+build_root_skip_dirs = ["build", "dist", "node_modules", "target"]
+# Shared file system writes are refused under; empty = none.
+efs_root = ""
+# Node options naming a path checked against EFS.
+efs_node_path_options = ["--cache", "--cache-folder", "--prefix", "--store-dir"]
+# npm cache variable checked against EFS.
+efs_npm_cache_variable = "npm_config_cache"
+# Maven variables checked against EFS.
+efs_maven_variables = ["MAVEN_ARGS", "MAVEN_OPTS"]
+# Maven property naming the local repository.
+maven_repo_local = "maven.repo.local"
+# Commands whose last operand is a destination.
+efs_destination_commands = ["cp", "install", "ln", "rsync"]
+# Commands whose every operand is written.
+efs_every_operand_commands = ["mkdir", "mv", "tee"]
+
+# Word tables the command parser reads.
+[guardrails.commands]
+# Commands that are Maven.
+maven_words = ["mvn", "mvnw"]
+# Commands that are Node package managers.
+node_words = ["npm", "npx", "pnpm", "yarn"]
+# Words that prefix another command.
+command_prefixes = ["env", "exec", "nice", "nohup", "setsid", "time", "timeout"]
+# Wrappers that run another command.
+wrapper_words = [
+    "builtin",
+    "chronic",
+    "chrt",
+    "command",
+    "doas",
+    "faketime",
+    "flock",
+    "ionice",
+    "ltrace",
+    "numactl",
+    "runuser",
+    "script",
+    "stdbuf",
+    "strace",
+    "sudo",
+    "taskset",
+    "unbuffer",
+    "watch",
+    "xvfb-run",
+]
+# Wrappers that detach a command.
+background_wrappers = ["disown", "nohup", "setsid"]
+# Shells that run a command string.
+shell_words = ["bash", "dash", "ksh", "sh", "zsh"]
+# Words that run their arguments.
+indirection_words = ["eval", "xargs"]
+# Commands whose heredoc is data.
+heredoc_data_commands = ["cat", "tee"]
+# Maven options that take a value.
+maven_value_options = [
+    "--activate-profiles",
+    "--builder",
+    "--file",
+    "--global-settings",
+    "--log-file",
+    "--projects",
+    "--resume-from",
+    "--settings",
+    "--threads",
+    "--toolchains",
+    "-D",
+    "-P",
+    "-T",
+    "-b",
+    "-emp",
+    "-ep",
+    "-f",
+    "-gs",
+    "-gt",
+    "-l",
+    "-pl",
+    "-rf",
+    "-s",
+    "-t",
+]
+# Maven flags naming modules.
+maven_module_flags = ["-pl", "--projects"]
+# Maven flags naming a build file.
+maven_file_flags = ["-f", "--file"]
+# Maven flags that build nothing.
+maven_no_build = ["--help", "--version", "-h", "-v", "-version"]
+# Maven phases that install.
+install_phases = ["deploy", "install"]
+# Maven plugin prefixes that install.
+install_plugin_prefixes = ["deploy", "install", "maven-deploy-plugin", "maven-install-plugin"]
+# Node subcommands that install.
+node_install_subcommands = ["add", "i", "in", "ins", "inst", "install", "isntall"]
+# Node flags that install globally.
+node_global_flags = ["--global", "--location=global", "-g"]
+# Node subcommands refused outright.
+node_install_alone = ["link", "ln", "publish"]
+# Package-manager subcommands that are not scripts.
+node_own_subcommands = [
+    "add",
+    "approve-builds",
+    "audit",
+    "autoclean",
+    "bin",
+    "cache",
+    "check",
+    "config",
+    "constraints",
+    "create",
+    "dedupe",
+    "deploy",
+    "dlx",
+    "doctor",
+    "env",
+    "exec",
+    "explain",
+    "fetch",
+    "generate-lock-entry",
+    "global",
+    "help",
+    "i",
+    "import",
+    "info",
+    "init",
+    "install",
+    "licenses",
+    "link",
+    "list",
+    "ln",
+    "login",
+    "logout",
+    "ls",
+    "node",
+    "npm",
+    "outdated",
+    "owner",
+    "pack",
+    "patch",
+    "patch-commit",
+    "plugin",
+    "policies",
+    "prune",
+    "publish",
+    "rb",
+    "rebuild",
+    "recursive",
+    "remove",
+    "rm",
+    "root",
+    "run",
+    "run-script",
+    "search",
+    "self-update",
+    "server",
+    "set",
+    "setup",
+    "stage",
+    "store",
+    "tag",
+    "team",
+    "unlink",
+    "unplug",
+    "up",
+    "update",
+    "upgrade",
+    "upgrade-interactive",
+    "version",
+    "versions",
+    "why",
+    "workspace",
+    "workspaces",
+]
+# Test runners recognised.
+test_runner_words = ["ava", "jest", "mocha", "tap", "tape", "vitest"]
+# find depth that needs no bound.
+find_shallow_maxdepth = 2
+# git clone options that take a value.
+git_clone_value_options = [
+    "--branch",
+    "--bundle-uri",
+    "--config",
+    "--depth",
+    "--filter",
+    "--jobs",
+    "--origin",
+    "--recurse-submodules",
+    "--reference",
+    "--reference-if-able",
+    "--separate-git-dir",
+    "--server-option",
+    "--shallow-exclude",
+    "--shallow-since",
+    "--template",
+    "--upload-pack",
+    "-b",
+    "-c",
+    "-j",
+    "-o",
+    "-u",
+]
+# git global options that take a value.
+git_global_value_options = ["--git-dir", "--namespace", "--work-tree", "-C", "-c"]
+# pgrep options that take a value.
+pgrep_value_options = [
+    "--delimiter",
+    "--euid",
+    "--group",
+    "--ns",
+    "--nslist",
+    "--older",
+    "--parent",
+    "--pgroup",
+    "--pidfile",
+    "--runstates",
+    "--session",
+    "--signal",
+    "--terminal",
+    "--uid",
+    "-F",
+    "-G",
+    "-P",
+    "-U",
+    "-d",
+    "-g",
+    "-r",
+    "-s",
+    "-t",
+    "-u",
+]
+# Shell words that open a loop.
+loop_openers = ["for", "select", "until", "while"]
+# Loops that iterate a list.
+listing_loops = ["for", "select"]
+# Shell keywords that precede a command.
+list_keywords = ["!", "do", "elif", "else", "if", "then", "{"]
+
+# The arm harness.
+[harness]
+# Model of every arm; empty = models.default.
+model = ""
+# Arms run when none are named.
+arm = "b"
+# Trials per arm.
+trials = 1
+# Run the arms one after another.
+sequential = false
+# Directory of harness runs.
+runs_dir = "runs"
+# Prefix of a run id.
+run_id_prefix = "run-"
+# Word opening a run's verdict line.
+verdict_word = "run"
+# Report file name.
+report_name = "RUN_REPORT.md"
+# Directory of the latest report copy.
+report_dir = "runs"
+# Corpus selected when none is named; empty = none.
+corpus = ""
+# Directory of cached price lists.
+pricing_cache_dir = ".pricing-cache"
+# Command that starts a run.
+entry_command = "python -m autonomous_agent.harness.arm_run"
+# Where tasks are filed, as reports name it.
+task_registry = "the task registry"
+# Directory of the suite registering tasks; empty = none.
+suite_dir = ""
+# Directory of the sibling harness; empty = unnamed.
+sibling_dir = ""
+# Transcript strings that name the tasks' answer key.
+answer_key_needles = []
+# Directory of corpus clones and gate caches.
+corpus_dir = "~/.cache/lorekeeper-corpora"
+# Directory of corpus registrations, one file each.
+corpus_registry_dir = "~/.config/autonomous-agent/corpora"
+# Dependency snapshot seeding arm caches; empty = none.
+arm_cache_baseline = ""
+# Seconds arm A or B may run.
+agent_arm_timeout_s = 5400
+# Arm X's initial graph budget.
+arm_x_budget_s = 8700
+# Most seconds arm X's budget may grow to.
+arm_x_ceiling_s = 12600
+# Seconds allowed around arm X's graph.
+arm_x_overhead_s = 300
+# Tokens at which an arm compacts; 0 = off.
+context_bound = 200000
+# Smallest context bound accepted.
+context_bound_min = 100000
+# Largest context bound accepted.
+context_bound_max = 1000000
+# What bounds an arm's reads: container or cli.
+read_boundary = "container"
+# How arms fetch estate repositories: daemon or file.
+estate_transport = "daemon"
+# Where trial trees live: mounted or local-first.
+storage_policy = "mounted"
+# Delete trial worktrees after scoring.
+remove_worktrees = false
+# Run without containers.
+no_sandbox = false
+# Record the arms' request shapes.
+probe_requests = false
+# Stop the run when an arm meets an API error.
+stop_on_arm_api_error = true
+# Seconds waited when a stopped run closes.
+stop_settle_s = 45.0
+# Seconds the store probe may run.
+store_probe_timeout_s = 90
+# Seconds the store handshake may take.
+store_handshake_timeout_s = 60
+# Seconds before the store probe's one retry.
+store_retry_delay_s = 5
+# Cost under which a trial is flagged.
+low_cost_threshold_usd = 1.0
+# Days a cached price list is used.
+pricing_cache_max_age_days = 7
+# Region of the price-list endpoint.
+price_list_region = "us-east-1"
+# Seconds arm X's parity bash may run.
+bash_timeout_s = 600
+# Seconds arm X's git fetch may run.
+git_fetch_timeout_s = 120
+# npm sockets during a gate install.
+npm_maxsockets = 4
+# Shortest frozen credential lifetime.
+sts_duration_min_s = 900
+# Longest frozen credential lifetime.
+sts_duration_max_s = 43200
+
+# The build-and-test gate after each trial.
+[harness.gate]
+# Skip the gate.
+skip = false
+# Gates at once.
+width = 1
+# Seconds a Maven gate may run.
+maven_timeout_s = 2400
+# Seconds a Node gate may run.
+node_timeout_s = 2400
+# Measure baselines while the arms run.
+early_baselines = false
+# Run every gate after the last arm.
+defer = false
+# Gate runtime; empty = the container runtime.
+runtime = ""
+
+# Claude Code CLI settings shared by arms A and B.
+[harness.arms]
+# Tools allowed without a prompt.
+allowed_tools = ["mcp__lorekeeper", "Bash"]
+# CLI permission mode.
+permission_mode = "acceptEdits"
+# CLI output format.
+output_format = "stream-json"
+# Start without user configuration.
+bare = true
+# Only the given MCP servers are loaded.
+strict_mcp_config = true
+# No slash commands.
+disable_slash_commands = true
+# No hooks.
+disable_all_hooks = true
+
+# Arm A: one agent without Lorekeeper.
+[harness.arms.a]
+# Tools refused.
+disallowed_tools = ["Skill", "Task", "mcp__lorekeeper"]
+# Rules appended to the system prompt.
+system_prompt_files = ["prompts/test_repair_rule.md"]
+
+# Arm B: one agent with the Lorekeeper MCP server.
+[harness.arms.b]
+# Tools refused.
+disallowed_tools = ["Skill", "Task"]
+# Rules appended to the system prompt.
+system_prompt_files = [
+    "prompts/lorekeeper_first_rule.md",
+    "prompts/blast_radius_rule.md",
+    "prompts/pathway_rule.md",
+    "prompts/search_scope_rule.md",
+    "prompts/test_repair_rule.md",
+]
+
+# Arm X: the pipeline, with the arms' tool surface.
+[harness.arms.x]
+# Developers write code.
+implement_code = true
+# Every role gets every store tool.
+lorekeeper_full_scope = true
+# Harness tools added to every role.
+extra_tools = ["git_fetch", "bash"]
+# Business and Architect may edit files.
+authority_edits = true
+# Refusals cancel the call for every role.
+soft_guardrails = true
+# Rule prepended to every role prompt.
+system_prompt_preamble_file = "prompts/lorekeeper_first_rule.md"
+
+# The arms' inner shell sandbox.
+[harness.arms.sandbox]
+# Fail when the sandbox cannot start.
+fail_if_unavailable = true
+# Commands may run outside the sandbox.
+allow_unsandboxed_commands = false
+# Paths a shell may not read.
+deny_read = ["/home", "/mnt", "/etc/arm"]
+# Paths a shell may read.
+allow_read = ["/workspace", "/home/agent/.m2", "/home/agent/.npm", "/home/agent/go/pkg/mod"]
+# Hosts a shell may reach; {region} is filled in.
+allowed_domains = ["bedrock-runtime.{region}.amazonaws.com", "sts.{region}.amazonaws.com"]
+# Variables hidden from shells.
+denied_env = ["AWS_SECRET_ACCESS_KEY", "AWS_SESSION_TOKEN"]
+
+# MCP servers handed to the agent arms.
+[harness.mcp]
+# File whose non-Lorekeeper servers are added; empty = none.
+mcp_json = ".mcp.json"
+# Name of the Lorekeeper server.
+lorekeeper_server_name = "lorekeeper"
+# Lorekeeper server command inside the arm image.
+lorekeeper_command = "python3"
+# Lorekeeper server arguments.
+lorekeeper_args = ["-m", "lorekeeper.cli", "serve"]
+# Store region when none is set.
+default_store_region = "us-east-1"
+
+# Run options of an arm container.
+[harness.container]
+# Extra directories the CLI may read.
+readable = ["/tmp"]
+# Dependency caches mounted per trial.
+cache_kinds = ["m2", "npm", "go"]
+
+# Images the harness runs.
+[harness.images]
+# Image of arms A and B.
+arm = "aa-arm:2026-09"
+# ECR registry host of built images; empty = derived.
+registry = ""
+
+# Local runs only: the docker backend and in-process.
+[local]
+
+# Harness settings that exist only locally.
+[local.harness]
+# Container CLI; empty = first candidate found.
+container_runtime = ""
+# Arm shell sandbox: auto (canary decides) or off.
+inner_sandbox = "auto"
+# Container CLIs tried in order.
+runtime_candidates = ["/Applications/Finch/bin/finch", "finch", "docker", "nerdctl", "podman"]
+# Free disk below which a launch is refused.
+min_free_disk_gb = 40.0
+# Seconds the isolation canary may run.
+canary_timeout_s = 180
+# Seconds the instance-metadata probe may take.
+imds_probe_timeout_s = 3
+# Instance-metadata address probed.
+imds_address = "169.254.169.254"
+# Seconds creating arm X's run container may take.
+run_container_create_timeout_s = 300
+# Seconds killing a container may take.
+container_kill_timeout_s = 60
+
+# Gate container limits.
+[local.harness.gate]
+# CPUs of a gate container; empty = no limit.
+cpus = ""
+# Memory of a gate container; empty = no limit.
+memory = ""
+
+# Amazon Bedrock AgentCore runs only.
+[agentcore]
+# Developer children at once; 0 = unbounded.
+max_concurrent_developers = 0
+# Researchers at once.
+max_concurrent_researchers = 8
+# Interpreter serving Lorekeeper in a session.
+lorekeeper_python = "/usr/bin/python3.12"
+# Directory of runs on the shared file system.
+runs_dir = "/mnt/aa/runs"
+# Artifacts root on the shared file system.
+artifacts_dir = "/mnt/aa/artifacts"
+# Mount path of the shared file system.
+efs_root = "/mnt/aa"
+# Mount path of a runtime's published configuration.
+config_root = "/mnt/aa-config"
+# Mount path the orchestrator publishes configuration to.
+config_admin_root = "/mnt/aa-config-admin"
+# Local directory /workspace links to.
+workspace_link_target = "/home/agent/workspace"
+# Longest life of a session.
+max_lifetime_s = 28800
+# Seconds a budget must stay under the lifetime.
+lifetime_margin_s = 600
+# Longest synchronous invocation.
+sync_cap_s = 900
+# Seconds between session status probes.
+status_probe_s = 30
+# Largest runtime image.
+image_size_limit_bytes = 2000000000
+# Runtime endpoint invoked.
+endpoint_name = "live"
+# Port a runtime serves on.
+port = 8080
+# Empty status answers before a session counts dead.
+dead_after_none = 2
+# Seconds waited for an arm's exit file.
+arm_exit_settle_s = 120.0
+# Seconds past its timeout an arm is waited for.
+arm_grace_s = 60.0
+# Seconds between polls of an arm session.
+arm_poll_s = 1.0
+# Seconds reading the arm CLI version may take.
+arm_cli_version_timeout_s = 60
+# Seconds between TERM and KILL of an arm.
+arm_term_grace_s = 5.0
+# Seconds between arm stream polls.
+arm_stream_poll_s = 1.0
+# Open-file limit at or under which javac is forked.
+fork_compiler_fd_limit = 4096
+# Local directories tried for session trees.
+work_roots = ["~/.cache/aa-work", "/tmp/aa-work"]
+# Free bytes a work root needs.
+work_min_free_bytes = 2147483648
+# Largest new file a story patch carries.
+max_new_file_bytes = 524288
+# Bytes per published Maven snapshot chunk.
+m2_chunk_bytes = 67108864
+# Seconds waited for a cancelled flow.
+cancel_join_s = 30.0
+# Seconds between the client's status polls.
+client_poll_s = 30
+# Seconds added around a logs query window.
+logs_window_pad_s = 300
+# Seconds between deploy readiness polls.
+deploy_wait_interval_s = 5.0
+# Readiness polls before a deploy gives up.
+deploy_max_wait_polls = 180
+# Seconds waited for a new role to propagate.
+iam_propagation_s = 10.0
+# Read timeout of data-plane calls.
+data_plane_read_timeout_s = 900
+# Connect timeout of data-plane calls.
+data_plane_connect_timeout_s = 60
+# Attempts of a data-plane call.
+data_plane_max_attempts = 1
+
+# Guardrail settings on AgentCore.
+[agentcore.guardrails]
+# Shared file system writes are refused under.
+efs_root = "/mnt/aa"
+
+# Harness settings on AgentCore.
+[agentcore.harness]
+# Directory of harness runs.
+runs_dir = "/mnt/aa/runs"
+# Directory of corpus clones.
+corpus_dir = "/mnt/aa/corpora"
+# Directory of corpus registrations on the shared mount.
+corpus_registry_dir = "/mnt/aa/corpora/_registry"
+# Seconds arm A or B may run.
+agent_arm_timeout_s = 9000
+# How arms fetch estate repositories.
+estate_transport = "file"
+# Where trial trees live.
+storage_policy = "local-first"
+# Local directories tried for Node gate scratch.
+gate_scratch_roots = ["~/.cache/aa-gate-scratch", "/tmp/aa-gate-scratch"]
+# Free bytes a gate scratch root needs.
+gate_scratch_min_free_bytes = 4294967296
+
+# The gate on AgentCore.
+[agentcore.harness.gate]
+# Gate runtime: in-process.
+runtime = "local"
+
+# Deploy input; empty account, VPC, subnets, tag are required.
+[agentcore.deploy]
+# Must-have: region of every resource; no default.
+region = ""
+# Must-have: account id, 12 digits, quoted.
+account = ""
+# Must-have: existing VPC the runtimes run in.
+vpc_id = ""
+# Must-have: two or more private subnets in distinct zones.
+subnets = []
+# ECR namespace of the images.
+ecr_prefix = "aa"
+# Must-have: tag the runtimes pull.
+image_tag = ""
+# Directories installed into the orchestrator image as distributions.
+extra_dists = []
+# Model ids roles may invoke; empty = the default model.
+model_ids = []
+# Store embedding models every runtime role may invoke.
+store_model_ids = ["global.cohere.embed-v4:0"]
+# KMS key; empty = AWS-owned keys.
+kms_key_arn = ""
+# Days the memory keeps an event.
+memory_expiry_days = 30
+# Prefix of roles, security groups and file system.
+name_prefix = "aa"
+
+# The Lorekeeper store the sessions read.
+[agentcore.deploy.store]
+# Must-have: knowledge-base bucket, or a local store directory.
+LOREKEEPER_S3_KB_BUCKET = ""
+# Store region.
+LOREKEEPER_AWS_REGION = ""
+# Vector bucket.
+LOREKEEPER_S3_VECTOR_BUCKET = ""
+# Local store directory instead of a bucket.
+LOREKEEPER_LOCAL_KB_DIR = ""
+
+# Tags put on every resource; empty = none.
+[agentcore.deploy.tags]
+
+# Session lifecycle of every runtime.
+[agentcore.deploy.lifecycle]
+# Seconds without an invocation before a session ends.
+idle_timeout_s = 900
+# Hard ceiling of a session's life.
+max_lifetime_s = 28800

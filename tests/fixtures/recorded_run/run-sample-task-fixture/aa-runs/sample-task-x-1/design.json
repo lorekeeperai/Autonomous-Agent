@@ -1,0 +1,97 @@
+{
+ "markdown": "# Design Document\n\n## Overview\n\nThe list service refuses the entry past the cap.\n",
+ "stories": [
+  {
+   "id": "S-1",
+   "requirement_ids": [
+    "R1"
+   ],
+   "title": "Refuse the entry past the cap",
+   "description": "In `svc-list/src/main/java/sample/list/ListService.java`, `addEntry` counts the entries the list already holds through the repository and refuses the call when the count has reached the cap. Step 1: the service reads the cap from `ListLimits`, compares it with the stored count and answers with `ListFullException` when no room is left. Step 2: the service reads the cap from `ListLimits`, compares it with the stored count and answers with `ListFullException` when no room is left. Step 3: the service reads the cap from `ListLimits`, compares it with the stored count and answers with `ListFullException` when no room is left. Step 4: the service reads the cap from `ListLimits`, compares it with the stored count and answers with `ListFullException` when no room is left. Step 5: the service reads the cap from `ListLimits`, compares it with the stored count and answers with `ListFullException` when no room is left. Step 6: the service reads the cap from `ListLimits`, compares it with the stored count and answers with `ListFullException` when no room is left. Step 7: the service reads the cap from `ListLimits`, compares it with the stored count and answers with `ListFullException` when no room is left. Step 8: the service reads the cap from `ListLimits`, compares it with the stored count and answers with `ListFullException` when no room is left.",
+   "depends_on": [],
+   "integration_points": [],
+   "emits": [],
+   "shared_conventions": [],
+   "test_plan": [
+    "`addEntry` on a list of twenty entries throws `ListFullException`."
+   ],
+   "measurable_done": "`ListServiceCapTest` passes.",
+   "priority": "P1",
+   "effort": null,
+   "writes_under": [
+    "svc-list/src/main/java/sample/list/ListService.java",
+    "svc-list/src/test/java/sample/list/ListServiceCapTest.java"
+   ]
+  },
+  {
+   "id": "S-2",
+   "requirement_ids": [
+    "R2"
+   ],
+   "title": "Answer a refusal with the full-list message",
+   "description": "In `svc-list/src/main/java/sample/list/ListController.java`, map `ListFullException` to the refusal status with the message `list is full (20)`.",
+   "depends_on": [
+    "S-1"
+   ],
+   "integration_points": [],
+   "emits": [],
+   "shared_conventions": [],
+   "test_plan": [
+    "A refused add answers with the message naming the cap."
+   ],
+   "measurable_done": "`ListControllerTest` passes.",
+   "priority": "P1",
+   "effort": null,
+   "writes_under": [
+    "svc-list/src/main/java/sample/list/ListController.java",
+    "svc-list/src/test/java/sample/list/ListControllerTest.java"
+   ]
+  },
+  {
+   "id": "S-3",
+   "requirement_ids": [
+    "R3"
+   ],
+   "title": "Read the cap from the configuration",
+   "description": "Add `svc-list/src/main/java/sample/list/ListLimits.java`, which reads `list.max-entries` and answers twenty when the key is absent.",
+   "depends_on": [],
+   "integration_points": [],
+   "emits": [],
+   "shared_conventions": [],
+   "test_plan": [
+    "A configured cap of five is the value `ListLimits.maxEntries()` answers."
+   ],
+   "measurable_done": "`ListLimitsTest` passes.",
+   "priority": "P1",
+   "effort": null,
+   "writes_under": [
+    "svc-list/src/main/java/sample/list/ListLimits.java",
+    "svc-list/src/test/java/sample/list/ListLimitsTest.java"
+   ]
+  }
+ ],
+ "guidance": {
+  "queries": [
+   "list entry cap",
+   "ListService addEntry"
+  ],
+  "sources": [
+   "sample-estate@main::sample.list.ListService.addEntry#1:0a1b",
+   "svc-list/src/main/java/sample/list/ListService.java"
+  ],
+  "fallback_used": false,
+  "fallback_file": null,
+  "summary": "The list service owns the entries of a customer's list; one method adds an entry."
+ },
+ "blast_radius": {
+  "changed": [
+   "sample-estate@main::sample.list.ListService.addEntry#1:0a1b"
+  ],
+  "traced": [
+   "sample-estate@main::sample.list.ListService.addEntry#1:0a1b"
+  ],
+  "impacts": [],
+  "summary": "Only the list service adds entries; no other service calls the method."
+ },
+ "scope_decisions": []
+}

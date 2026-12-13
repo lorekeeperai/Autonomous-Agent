@@ -1,0 +1,227 @@
+"""`overrides.schema.json`, generated.
+
+A JSON Schema (draft 2020-12) for the overrides document, built from the same tables
+`overrides.parse_overrides` checks against: `Settings`' fields (`SETTINGS_SHAPES`), the configurable
+`RoleModel` fields (`ROLE_MODEL_SHAPES`, one `$defs` entry shared by `settings.models` and `models`),
+the harness parser's options read live (`harness_shapes`), the `env` prefix pattern with the refused
+names excluded, and the `memory` keys. Nothing here is typed by hand twice: a field added to
+`Settings`, an option added to `build_parser` or a name added to `REFUSED_ENV_KEYS` moves the
+generated schema, and `tests/unit/test_agentcore_overrides.py` compares the committed file to a fresh
+`generate()` so the two cannot drift.
+
+`python -m extensions.agentcore.schema` rewrites the committed file beside this module (`--out` for
+another path). The module never imports `jsonschema`: validation against the schema is the test's and
+the client's business, this module only writes it.
+"""
+
+from __future__ import annotations
+
+import argparse
+import contextlib
+import dataclasses
+import json
+import os
+from collections.abc import Iterator, Mapping
+from pathlib import Path
+from typing import Any
+
+from autonomous_agent import project_config
+from autonomous_agent.config import Settings
+from extensions.agentcore.overrides import (
+    ENV_KEY_PATTERN,
+    KIND_ENUM,
+    KIND_OBJECT,
+    KIND_STRING,
+    MEMORY_KEYS,
+    REFUSED_ENV_KEYS,
+    ROLE_MODEL_SHAPES,
+    SECTION_ENV,
+    SECTION_HARNESS,
+    SECTION_MEMORY,
+    SECTION_MODELS,
+    SECTION_PROJECT,
+    SECTION_SETTINGS,
+    SETTINGS_SHAPES,
+    VALUES_ROLE_MODEL,
+    JsonType,
+    actions_by_dest,
+    harness_shapes,
+    parser_or_build,
+)
+
+SCHEMA_FILE = "overrides.schema.json"
+SCHEMA_PATH = Path(__file__).with_name(SCHEMA_FILE)
+DRAFT = "https://json-schema.org/draft/2020-12/schema"
+ROLE_MODEL_DEF = "RoleModel"
+ROLE_MODEL_REF = {"$ref": f"#/$defs/{ROLE_MODEL_DEF}"}
+
+
+#: A path no file is at: what `AA_CONFIG` names while the harness parser is built for the schema.
+#: Options whose default is what a registry holds, not a value of the project file.
+REGISTRY_DEFAULTS: frozenset[str] = frozenset({"tasks"})
+NO_OPERATOR_FILE = os.devnull + ".no-operator-file.toml"
+
+
+@contextlib.contextmanager
+def project_file_only() -> Iterator[None]:
+    """The process environment with `AA_CONFIG` on a path no file is at, for the length of the block:
+    the harness parser reads its defaults under the operator's overlay, and the committed schema
+    is the project file's - an operator's `[harness]` key must not move it."""
+    before = os.environ.get(project_config.CONFIG_PATH_ENV)
+    os.environ[project_config.CONFIG_PATH_ENV] = NO_OPERATOR_FILE
+    try:
+        yield
+    finally:
+        if before is None:
+            os.environ.pop(project_config.CONFIG_PATH_ENV, None)
+        else:
+            os.environ[project_config.CONFIG_PATH_ENV] = before
+
+
+def project_file_parser() -> argparse.ArgumentParser:
+    """The harness parser with the project file's defaults, whatever the operator's file or a
+    registered defaults overlay says."""
+    with project_file_only(), project_config.packaged_defaults_only():
+        return parser_or_build(None)
+
+
+def generate(parser: argparse.ArgumentParser | None = None) -> dict[str, Any]:
+    """The schema as a JSON-ready dict. `parser` is the harness parser; absent, it is built from
+    `autonomous_agent.harness.arm_run` with the operator's file ignored (`project_file_parser`; heavy, so a
+    caller holding one passes it)."""
+    settings_defaults = {
+        f.name: f.default
+        for f in dataclasses.fields(Settings)
+        if f.default is not dataclasses.MISSING
+    }
+    settings_properties = {
+        name: _property(shape, settings_defaults.get(name, dataclasses.MISSING))
+        for name, shape in SETTINGS_SHAPES.items()
+    }
+    role_model_properties = {name: _property(shape) for name, shape in ROLE_MODEL_SHAPES.items()}
+    parser = project_file_parser() if parser is None else parser
+    harness_defaults = _harness_defaults(parser)
+    harness_properties = {
+        dest: _property(shape, harness_defaults.get(dest, dataclasses.MISSING))
+        for dest, shape in harness_shapes(parser).items()
+    }
+    return {
+        "$schema": DRAFT,
+        "title": "Autonomous-Agent AgentCore overrides",
+        "description": (
+            "The optional document a run or abx invocation carries: Settings fields in "
+            "settings_to_json shape, per-role RoleModel fields, AA_*/LOREKEEPER_* environment "
+            "(never a credential), the benchmark options by dest, the memory switch, and the "
+            "operator's overlay of the project file. Precedence, lowest first: image defaults, "
+            "project, the type's settings.json, the other sections of this document. "
+            "Generated by python -m extensions.agentcore.schema; do not edit."
+        ),
+        "type": "object",
+        "properties": {
+            SECTION_SETTINGS: {
+                "description": "Settings field names in agent_protocol.settings_to_json shape.",
+                "type": "object",
+                "properties": settings_properties,
+                "additionalProperties": False,
+            },
+            SECTION_MODELS: {
+                "description": "Role -> the RoleModel fields to replace for that role.",
+                "type": "object",
+                "additionalProperties": ROLE_MODEL_REF,
+            },
+            SECTION_ENV: {
+                "description": (
+                    "Environment for the session: AA_* and LOREKEEPER_* strings; credentials, the "
+                    "store profile and the interpreter path are refused by name."
+                ),
+                "type": "object",
+                "propertyNames": {"not": {"enum": sorted(REFUSED_ENV_KEYS)}},
+                "patternProperties": {ENV_KEY_PATTERN: {"type": "string"}},
+                "additionalProperties": False,
+            },
+            SECTION_HARNESS: {
+                "description": "autonomous_agent.harness.arm_run options by dest (the abx action).",
+                "type": "object",
+                "properties": harness_properties,
+                "additionalProperties": False,
+            },
+            SECTION_MEMORY: {
+                "description": "AgentCore Memory: cross_invocation widens recall beyond the invocation.",
+                "type": "object",
+                "properties": {key: {"type": "boolean"} for key in MEMORY_KEYS},
+                "additionalProperties": False,
+            },
+            SECTION_PROJECT: {
+                "description": (
+                    "The operator's overlay of the project file for agentcore "
+                    "(project_config.forwardable): any key of autonomous_agent/defaults.toml, never "
+                    "a host-only key, the deploy input or a [local] table."
+                ),
+                "type": "object",
+            },
+        },
+        "additionalProperties": False,
+        "$defs": {
+            ROLE_MODEL_DEF: {
+                "description": "The configurable fields of autonomous_agent.config.RoleModel.",
+                "type": "object",
+                "properties": role_model_properties,
+                "additionalProperties": False,
+            }
+        },
+    }
+
+
+def render(schema: Mapping[str, Any]) -> str:
+    """The bytes the committed file holds: two-space indent, keys in generation order, one newline."""
+    return json.dumps(schema, indent=2) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description="write overrides.schema.json from the live tables")
+    ap.add_argument("--out", type=Path, default=SCHEMA_PATH, help=f"default {SCHEMA_PATH}")
+    args = ap.parse_args(argv)
+    args.out.write_text(render(generate()), encoding="utf-8")
+    print(args.out)
+    return 0
+
+
+def _property(shape: JsonType, default: Any = dataclasses.MISSING) -> dict[str, Any]:
+    """One JSON Schema property for a `JsonType`, with the dataclass or parser default when it has
+    one that JSON can carry and the shape admits (a `None` default is written only under a nullable
+    shape: `default` is an annotation, and one its own `type` refuses would mislead a reader)."""
+    out: dict[str, Any]
+    if shape.kind == KIND_ENUM:
+        out = {"enum": list(shape.enum) + ([None] if shape.nullable else [])}
+    elif shape.kind == KIND_OBJECT:
+        values = ROLE_MODEL_REF if shape.values == VALUES_ROLE_MODEL else {"type": "string"}
+        out = {"type": _typed("object", shape.nullable), "additionalProperties": values}
+    elif shape.kind == KIND_STRING and shape.also_array:
+        out = {"type": ["string", "array"], "items": {"type": "string"}}
+    else:
+        out = {"type": _typed(shape.kind, shape.nullable)}
+    fits = default is not None or shape.nullable
+    if default is not dataclasses.MISSING and _json_scalar(default) and fits:
+        out["default"] = default
+    return out
+
+
+def _typed(kind: str, nullable: bool) -> str | list[str]:
+    return [kind, "null"] if nullable else kind
+
+
+def _json_scalar(value: Any) -> bool:
+    return value is None or isinstance(value, str | bool | int | float)
+
+
+def _harness_defaults(parser: argparse.ArgumentParser) -> dict[str, Any]:
+    """`dest` -> the parser's raw default, for the options whose default JSON can carry."""
+    return {
+        dest: action.default
+        for dest, action in actions_by_dest(parser).items()
+        if _json_scalar(action.default) and dest not in REGISTRY_DEFAULTS
+    }
+
+
+if __name__ == "__main__":  # pragma: no cover - the operator's entry point
+    raise SystemExit(main())

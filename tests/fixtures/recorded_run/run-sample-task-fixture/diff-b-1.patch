@@ -1,0 +1,19 @@
+diff --git a/svc-list/src/main/java/sample/list/ListService.java b/svc-list/src/main/java/sample/list/ListService.java
+--- a/svc-list/src/main/java/sample/list/ListService.java
++++ b/svc-list/src/main/java/sample/list/ListService.java
+@@ -1,1 +1,4 @@
+ package sample.list;
++    if (repository.countByListId(listId) >= limits.maxEntries()) {
++      throw new ListFullException(limits.maxEntries());
++    }
+diff --git a/svc-list/src/test/java/sample/list/ListServiceCapTest.java b/svc-list/src/test/java/sample/list/ListServiceCapTest.java
+--- a/svc-list/src/test/java/sample/list/ListServiceCapTest.java
++++ b/svc-list/src/test/java/sample/list/ListServiceCapTest.java
+@@ -1,1 +1,7 @@
+ package sample.list;
++class ListServiceCapTest {
++  @Test
++  void refusesTheTwentyFirstEntry() {
++    assertThrows(ListFullException.class, () -> service.addEntry(FULL_LIST, entry()));
++  }
++}

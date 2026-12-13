@@ -1,0 +1,61 @@
+{
+ "status": "validated",
+ "blocked_reason": null,
+ "requirements": [
+  {
+   "id": "R1",
+   "statement": "A list holds at most twenty entries.",
+   "input": "A request to add an entry to a list.",
+   "logic": "Count the entries of the list before adding; refuse when twenty are held.",
+   "measurable_output": "The twenty-first entry is refused and the list still holds twenty.",
+   "acceptance_criteria": [
+    "Adding to a list of twenty entries is refused."
+   ],
+   "existing_surfaces": [],
+   "assumption": null,
+   "scope_terms": []
+  },
+  {
+   "id": "R2",
+   "statement": "A refusal says that the list is full.",
+   "input": "A refused request.",
+   "logic": "Answer with the refusal status and a message naming the cap.",
+   "measurable_output": "The answer carries the message 'list is full (20)'.",
+   "acceptance_criteria": [
+    "The refusal message names the cap."
+   ],
+   "existing_surfaces": [],
+   "assumption": null,
+   "scope_terms": []
+  },
+  {
+   "id": "R3",
+   "statement": "The cap is configurable.",
+   "input": "The service configuration.",
+   "logic": "Read the cap from the key list.max-entries, twenty when absent.",
+   "measurable_output": "A configured cap of five refuses the sixth entry.",
+   "acceptance_criteria": [
+    "The cap follows the configuration key."
+   ],
+   "existing_surfaces": [],
+   "assumption": null,
+   "scope_terms": []
+  }
+ ],
+ "markdown": "# Requirements Document\n\n## Requirements\n\n### R1\n\nA list holds at most twenty entries.\n\n### R2\n\nA refusal says that the list is full.\n\n### R3\n\nThe cap is configurable.\n",
+ "guidance": {
+  "queries": [
+   "list entry cap",
+   "ListService addEntry"
+  ],
+  "sources": [
+   "sample-estate@main::sample.list.ListService.addEntry#1:0a1b",
+   "svc-list/src/main/java/sample/list/ListService.java"
+  ],
+  "fallback_used": false,
+  "fallback_file": null,
+  "summary": "The list service owns the entries of a customer's list; one method adds an entry."
+ },
+ "scope_reasked": [],
+ "scope_unresolved_basis": []
+}

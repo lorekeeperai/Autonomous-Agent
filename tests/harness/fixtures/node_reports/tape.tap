@@ -1,0 +1,22 @@
+TAP version 13
+# pause bank
+ok 1 should be equal
+not ok 2 should be truthy
+  ---
+    operator: ok
+    expected: true
+    actual:   false
+    at: Test.<anonymous> (test/unit/handlers.test.js:12:5)
+    stack: |-
+      Error: should be truthy
+          at Test.assert (node_modules/tape/lib/test.js:314:54)
+  ...
+ok 3 skipped # SKIP no vault
+not ok 4 later # TODO
+# Subtest: inner
+    ok 1 - inner ok
+
+1..5
+# tests 5
+# pass  3
+# fail  1

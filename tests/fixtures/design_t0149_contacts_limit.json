@@ -1,0 +1,67 @@
+{
+  "source": "smoketest-contacts-limit-v2-01102026T0149",
+  "note": "trimmed to the fields nodes/delivery.dependency_backing reads (01/10/2026, AA-294)",
+  "stories": [
+    {
+      "id": "S-1",
+      "title": "Seed startup contacts through the unlimited admin path",
+      "depends_on": [],
+      "writes_under": [
+        "ts-contacts-service/src/main/java/contacts/init/InitData.java",
+        "ts-contacts-service/src/test/java/contacts/init/InitDataTest.java"
+      ],
+      "description": "In `ts-contacts-service/src/main/java/contacts/init/InitData.java` (`ts-contacts-service@master::contacts.init.InitData.run#1`), replace every `service.create(contacts, null)` call in `run(String... args)` with `service.createContacts(contacts, null)` (`ts-contacts-service@master::contacts.service.ContactsServiceImpl.createContacts#2:497406`). Leave the seed literals, their order, the `DocumentType.getCode()` calls and the `ContactsApplication.main` entry untouched. Confirm in source that the injected field is typed `ContactsService` and that the interface declares `Response createContacts(Contacts contacts, HttpHeaders headers)`; if the field is typed `ContactsServiceImpl` keep that type — do not edit the interface, which the controller already calls through.\n\nCreate `ts-contacts-service/src/test/java/contacts/init/InitDataTest.java` (none exists): `@RunWith(MockitoJUnitRunner.class)`, `@Mock ContactsService service` (or the field's actual type), `@InjectMocks InitData initData`; stub `createContacts(any(Contacts.class), isNull())` to return `new Response<>(1, \"Create Success\", null)`; call `initData.run()`.\n\nConventions: `design/notes/contacts-limit-trace.md`.",
+      "test_plan": [
+        "`initData.run()` calls `service.createContacts` exactly once per seeded contact literal in `InitData.java`.",
+        "`initData.run()` never calls `service.create` (`verify(service, never()).create(any(), any())`).",
+        "`initData.run()` completes without exception when `createContacts` returns a status-0 `Response`.",
+        "Every `Contacts` passed to `createContacts` has non-null `accountId`, `name`, `documentType`, `documentNumber`, `phoneNumber`."
+      ],
+      "measurable_done": "`InitDataTest` passes, `InitData.java` contains no call to `create(` and one `createContacts(` per seeded contact, and `mvn -pl ts-contacts-service test` is green."
+    },
+    {
+      "id": "S-2",
+      "title": "Refuse a traveller add at five contacts in ContactsServiceImpl.create",
+      "depends_on": [
+        "S-1"
+      ],
+      "writes_under": [
+        "ts-contacts-service/src/main/java/contacts/service/ContactsServiceImpl.java",
+        "ts-contacts-service/src/test/java/contacts/service/ContactsServiceImplTest.java"
+      ],
+      "description": "In `ts-contacts-service/src/main/java/contacts/service/ContactsServiceImpl.java` add:\n- `public static final int MAX_CONTACTS_PER_ACCOUNT = 5;`\n- `public static final String LIST_FULL_MSG = \"Contact list is full, capacity is \" + MAX_CONTACTS_PER_ACCOUNT;`\n\nIn `create(Contacts contacts, HttpHeaders headers)` (`ts-contacts-service@master::contacts.service.ContactsServiceImpl.create#2:497406`), keep the existing duplicate branch (`findByAccountIdAndDocumentTypeAndDocumentType` → `Already Exists`) first and unchanged. Immediately after it, before `contactsRepository.save`, insert:\n```java\nList<Contacts> existing = contactsRepository.findByAccountId(contacts.getAccountId());\nint count = existing == null ? 0 : existing.size();\nif (count >= MAX_CONTACTS_PER_ACCOUNT) {\n    return new Response<>(0, LIST_FULL_MSG, null);\n}\n```\nUse the same status literal the duplicate branch returns (verify it is `0`). Do not touch the success branch, the controller (`ts-contacts-service@master::contacts.controller.ContactsController.createNewContacts#2:497406`), `createContacts`, `delete`, `modify`, the interface or `ContactsRepository` (`ts-contacts-service@master::contacts.repository.ContactsRepository.findByAccountId#1:b2ef23`).\n\nIn `ContactsServiceImplTest.java`, re-stub `testCreate1`/`testCreate2` so each stubs both `findByAccountIdAndDocumentTypeAndDocumentType` (null for non-duplicate, a contact for duplicate) and `findByAccountId` (list of size ≤4) and asserts the outcome that stub now governs; add the limit tests below using the two constants, never retyped literals. Conventions: `design/notes/contacts-limit-trace.md`.",
+      "test_plan": [
+        "Non-duplicate with `findByAccountId` of size 4 → `save` called once, response status 1 and msg `Create Success`.",
+        "Non-duplicate with size 5 → status 0, msg equals `LIST_FULL_MSG`, `save` never called.",
+        "Non-duplicate with size 6 → status 0, msg equals `LIST_FULL_MSG`, `save` never called.",
+        "`LIST_FULL_MSG` contains `\"5\"` and the word `full`; refusal status equals the duplicate-branch status.",
+        "Duplicate with size 5 → msg `Already Exists`, `findByAccountId` never called, `save` never called.",
+        "`findByAccountId` returning null → treated as 0, `save` called once.",
+        "Size 5 refused, then `delete` of a found id, then size 4 → `save` called once (R2.1)."
+      ],
+      "measurable_done": "All `ContactsServiceImplTest` tests pass including the seven above; `create` has exactly one new `findByAccountId` call placed after the duplicate return and before `save`."
+    },
+    {
+      "id": "S-3",
+      "title": "Pin admin add, delete and modify as unaffected by the limit",
+      "depends_on": [
+        "S-2"
+      ],
+      "writes_under": [
+        "ts-contacts-service/src/test/java/contacts/service/ContactsLimitRegressionTest.java",
+        "ts-admin-basic-info-service/src/test/java/adminbasic/service/AdminBasicInfoServiceImplTest.java"
+      ],
+      "description": "No production code changes. Create `ts-contacts-service/src/test/java/contacts/service/ContactsLimitRegressionTest.java` with the `ContactsServiceImplTest` shape (`@RunWith(MockitoJUnitRunner.class)`, `@Mock ContactsRepository`, `@InjectMocks ContactsServiceImpl`). Build a six-element `List<Contacts>` for one `accountId` and stub `findByAccountId` to return it in every test, so any count check that leaks into these methods is caught by `verify(repo, never()).findByAccountId(anyString())`.\n\nCover:\n- `createContacts` (`ts-contacts-service@master::contacts.service.ContactsServiceImpl.createContacts#2:497406`): triple finder null → `save` once, status 1; triple finder returns a contact → `Already Exists`, status 0, `save` never.\n- `delete` (`ts-contacts-service@master::contacts.service.ContactsServiceImpl.delete#2:778b14`): `findById` present → `deleteById` once and today's success response; `findById` empty/null → today's not-found response, `deleteById` never.\n- `modify` (`ts-contacts-service@master::contacts.service.ContactsServiceImpl.modify#2:497406`): `findById` present → `save` once with the same `id`, today's success response; absent → today's not-found response, `save` never.\nRead the exact msg/status literals from the method bodies before asserting.\n\nIn `ts-admin-basic-info-service/src/test/java/adminbasic/service/AdminBasicInfoServiceImplTest.java` add `testAddContactForwardsRefusal` beside `testAddContact`: stub `restTemplate.exchange(...)` to return `ResponseEntity.ok(new Response<>(0, \"Contact list is full, capacity is 5\", null))` and assert `addContact` (`ts-admin-basic-info-service@master::adminbasic.service.AdminBasicInfoServiceImpl.addContact#2:497406`) returns that `Response` with status, msg and data unaltered. Do not edit existing test methods.",
+      "test_plan": [
+        "`createContacts` non-duplicate with 6 stored → `save` once, status 1, `findByAccountId` never called.",
+        "`createContacts` duplicate → `Already Exists`, status 0, `save` never called.",
+        "`delete` of a found id → `deleteById` once, today's success response, `findByAccountId` never called.",
+        "`delete` of an unknown id → today's not-found response, `deleteById` never called.",
+        "`modify` of a found contact with 5 stored → `save` once with the same id, today's success response, `findByAccountId` never called.",
+        "`modify` of an unknown id → today's not-found response, `save` never called.",
+        "`addContact` returns the exchanged `Response` with status 0, msg and null data unchanged."
+      ],
+      "measurable_done": "`ContactsLimitRegressionTest` (6 tests) and the new `AdminBasicInfoServiceImplTest` method pass; every regression test verifies `findByAccountId` is never called."
+    }
+  ]
+}

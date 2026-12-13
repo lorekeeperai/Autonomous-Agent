@@ -1,0 +1,4 @@
+{"node": "role", "phase": "settings", "role": "developer[integration]", "model_id": "sample-model-1", "effort": "medium", "max_tokens": 80000, "at": 1700000121.5}
+{"node": "tool", "phase": "attempt", "role": "developer[integration]", "seq": 1, "tool": "sandbox_shell", "args": {"command": "mvn -o -q test"}, "at": 1700000123.0}
+{"node": "tool", "phase": "result", "role": "developer[integration]", "seq": 1, "tool": "sandbox_shell", "ok": true, "elapsed_s": 0.4, "chars": 1500, "at": 1700000124.5}
+{"node": "model", "phase": "exit", "role": "developer[integration]", "stop_reason": "end_turn", "elapsed_s": 4.4, "usage": {"input": 4, "output": 310, "cache_read": 3100, "cache_write": 800}, "at": 1700000126.0}

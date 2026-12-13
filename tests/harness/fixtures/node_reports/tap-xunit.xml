@@ -1,0 +1,16 @@
+<?xml version="1.0"?>
+<testsuites>
+  <testsuite tests="2" failures="1" errors="0" name="test/unit/handlers.test.js">
+    <testcase name="#1 should be equal"/>
+    <testcase name="#2 should be truthy">
+      <failure>
+        ---
+          operator: ok
+          expected: true
+          actual:   false
+          at: Test.&lt;anonymous&gt; (test/unit/handlers.test.js:12:5)
+        ...
+      </failure>
+    </testcase>
+  </testsuite>
+</testsuites>

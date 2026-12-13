@@ -1,0 +1,143 @@
+[project]
+name = "autonomous-agent"
+version = "0.1.0"
+# 3.14, not 3.12: black targets py314 and emits syntax only 3.14 accepts - PEP 758
+# unparenthesised `except A, B:` (`grep -rEn 'except [A-Za-z_.]+, [A-Za-z_.]+:'` lists the sites).
+# Lower the black target-version as well if 3.12 support is wanted.
+requires-python = ">=3.14"
+# `strands-agents` is pinned to a minor range, and unlike most pins here that is not caution — the
+# product reads and writes SDK internals in three places, so an unannounced minor could break it
+# silently rather than loudly:
+#
+#   * `autonomous_agent/history.py` repairs `event.agent.messages` in place.
+#     `BeforeModelCallEvent._can_write` permits only `cancel`, so the repair is an *unsanctioned*
+#     mutation of SDK state: every behaviour it relies on — that the event loop
+#     appends the assistant `toolUse` message before dispatching tools, that a `messageStop` preceding
+#     the final `contentBlockStop` leaves the block undispatched, that the forced structured-output
+#     branch re-calls the model with a shrunken `toolConfig` — is a statement about **1.52.x**.
+#   * `autonomous_agent/roles/sandbox.py` wraps `strands.sandbox.docker.DockerSandbox`, whose
+#     `docker exec -w <working_dir>` shape is what makes a relative path land under the mount.
+#   * `autonomous_agent/nodes/executer.py` subclasses `MultiAgentBase` and constructs
+#     `MultiAgentResult`/`NodeResult`/`AgentResult`/`Metrics`/`Usage` by hand.
+#     It depends on `Graph._build_node_input` including a dependency's payload only for a node in
+#     `completed_nodes`, which is why it must return `Status.COMPLETED` and never `FAILED`, and on the
+#     graph copying an inner result's `accumulated_usage` onto the `NodeResult` it stores.
+#
+# A fourth reader is not counted, because it is guarded rather than structural:
+# `autonomous_agent/nodes/terminal.py` reads `Status.COMPLETED.value`/`Status.FAILED.value`, a
+# `GraphResult`'s attributes,
+# `Graph.nodes`/`.edges`/`.entry_points` and `GraphNode.node_id`/`GraphEdge.from_node`/`.to_node`
+# (`graph_shape`) through readers that cannot raise — so an SDK change there degrades to "the status
+# was unreadable" and halts,
+# or to "the shape was unreadable" and declines to check, rather than misreporting a run as complete.
+#
+# `>=1.52,<1.53` therefore, not a bare name: the floor is the version those behaviours hold for,
+# and the ceiling is the smallest bump that could move them. Widening it requires
+# `tests/unit/test_history.py` (a real `Agent` and a real event loop against a scripted
+# provider), `tests/unit/test_executer_node.py` (the frame against the real `Graph`),
+# `tests/unit/test_graph_shape.py` (the derived shape against the built graph's own edges) and
+# `tests/integration/test_cli.py`, which holds both SDK characterisation tests: that
+# `set_execution_timeout` **returns rather than raises** (an SDK that raised would make the halt
+# path dead code) and that `GraphResult.execution_order` **accumulates across invocations** (an
+# SDK that reported only the last one would make the route check halt every interactive run).
+# defusedxml: the surefire reports and poms the pipeline reads are files a model-authored build
+# writes, so entity expansion is reachable and the stdlib parser is not the right tool.
+dependencies = ["strands-agents>=1.52,<1.53", "strands-agents-tools", "pydantic>=2", "defusedxml"]
+
+[project.optional-dependencies]
+dev = ["pytest", "pytest-asyncio", "black", "ruff", "mypy"]
+# The AgentCore backend's extras: the runtime SDK the in-session servers are built on and the
+# OpenTelemetry distro the images start under. Optional - the host suite passes without them (every
+# AgentCore call is behind a protocol with a fake), and the images install them from this group.
+agentcore = ["bedrock-agentcore", "aws-opentelemetry-distro"]
+
+[project.scripts]
+autonomous-agent = "autonomous_agent.cli:main"
+
+# The runtime data files the package reads relative to `__file__` - the role prompts
+# (`roles/factory.load_prompt`) and the guidance steering/spec files (`grounding/guidance.read_repo_file`).
+# A wheel carries them only when declared here, and the role images install this package
+# as a wheel. `autonomous_agent/package_data.py` lists the same files;
+# `tests/unit/test_exit_criteria_package_data_in_the_role_images.py` keeps this table, that list and the
+# files on disk equal. `autonomous_agent/images/` are build inputs and stay out.
+# Which packages the wheel carries. setuptools' flat-layout discovery would carry `tests`.
+# Spelled out: the product, with the arm harness inside it, and the extensions; never the suites
+# or the arm image's build inputs.
+[tool.setuptools.packages.find]
+include = ["autonomous_agent*", "extensions*"]
+exclude = ["autonomous_agent.harness.arm_image*"]
+
+[tool.setuptools.package-data]
+# `*.toml` is the project configuration file, `autonomous_agent/defaults.toml`.
+autonomous_agent = ["grounding/prompts/*.md", "guidance/steering/*.md", "guidance/specs/*.md", "*.toml", "harness/prompts/*.md"]
+
+[tool.black]
+line-length = 100
+# Pinned so black's AST equivalence check runs against the interpreter in use. Left
+# unset, black infers a newer target and downgrades the check to a warning — which would silently
+# mask a real formatting failure.
+target-version = ["py314"]
+
+[tool.ruff]
+line-length = 100
+# A `runs/` directory holds generated output of arm runs — Python the agents wrote and
+# whole cloned corpus repos — not project source. `.gitignore` lists the directory and black
+# honours that, but ruff's `respect-gitignore` only takes effect inside a git repository, so ruff
+# needs it spelled out. Same reason as `norecursedirs = runs` in pytest.ini.
+#
+# artifacts/ is the same category for the same reason: its `developer/<repo>/` trees are copied
+# source files from the corpus plus agent-authored code, so every lint error in there is a finding
+# about somebody else's code. A default run writes outside the checkout (`AA_ARTIFACTS_DIR`); the
+# entry covers `AA_ARTIFACTS_DIR` or `artifacts_dir` set to a *relative* `artifacts`.
+extend-exclude = ["runs", "artifacts"]
+
+[tool.mypy]
+disallow_untyped_defs = true
+# The harness is type-checked with the rest of the product: `abx_harness.py`, `accounting.py` and
+# `arm_run.py` produce every published figure, and a type checker catches the failure class
+# of calling `.get` on a provider payload that is not a dict.
+#
+# `runs/` directories and `artifacts/` hold generated output — the same category, for the
+# same reason, as ruff's `extend-exclude` above — so they need an explicit `exclude`: under mypy's
+# namespace-package discovery a directory without an `__init__.py` is still walked, and a leftover
+# trial worktree would add thousands of source files and errors in code this project does not own.
+# With the exclude mypy reports only the packages' own modules. `.backup/` is the operator's
+# backup store and is never scanned.
+exclude = ['(^|/)runs/', '^artifacts/', '^\.backup/']
+#
+# **Put the cache on local disk or this command takes minutes.** The cost is I/O, not CPU: on a network-backed repo mount the default `.mypy_cache` is
+# slow per file. So `./.venv/bin/mypy --cache-dir ~/.cache/aa-mypy` is the command to use on such a
+# checkout. Not pinned as `cache_dir` here: the only values that help are absolute paths outside
+# the repo, and this file must not carry one machine's home directory.
+# `extensions`: the AgentCore backend is checked like the two packages it sits beside, under the
+# same `disallow_untyped_defs`. `tests.harness`: the tests of the arm harness, checked with it.
+packages = ["autonomous_agent", "extensions", "tests.harness"]
+# The insights tool is a script outside every package, and mypy takes packages
+# or files, never both: it is checked by its own command, `./.venv/bin/mypy .sdd/insights.py`, under
+# the same `disallow_untyped_defs`. ruff and black walk the tree and reach it without help.
+# `local_arm_run.py` at the checkout root is the same case: a script in no package and
+# no image, checked by `./.venv/bin/python -m mypy local_arm_run.py`; its logic is `autonomous_agent.harness.adhoc_arm`, a package module.
+
+# botocore ships no stubs and no py.typed marker. `config.py` imports `botocore.config.Config` to
+# set the Bedrock client's read timeout explicitly — see `DEFAULT_READ_TIMEOUT_S` for why that is
+# not optional — and `boto3-stubs` is a heavyweight dependency to add for one constructor call.
+# Scoped to the one module rather than set globally, so a future untyped import elsewhere is still
+# an error.
+[[tool.mypy.overrides]]
+module = ["botocore.config"]
+ignore_missing_imports = true
+
+# defusedxml ships no stubs. `autonomous_agent/harness/maven.py` uses it rather than the stdlib parser on purpose —
+# the surefire reports are files on disk, so entity expansion is reachable — and adding a stub package
+# for three imports is not worth it. Scoped to those three modules for the same reason the botocore
+# override above is scoped to one: a future untyped import anywhere else is still an error.
+[[tool.mypy.overrides]]
+module = ["defusedxml", "defusedxml.ElementTree", "defusedxml.common"]
+ignore_missing_imports = true
+
+# The AgentCore backend's clients: `bedrock-agentcore` is an optional extra the
+# host may not have, and `boto3`/`botocore` ship no stubs (see the `botocore.config` note above - the
+# same trade, for the whole data and control plane the extension speaks to through protocols).
+[[tool.mypy.overrides]]
+module = ["bedrock_agentcore", "bedrock_agentcore.*", "boto3", "boto3.*", "botocore", "botocore.*"]
+ignore_missing_imports = true

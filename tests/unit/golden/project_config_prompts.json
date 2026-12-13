@@ -1,0 +1,502 @@
+{
+ "authoring/architect_design/research-off/maven": {
+  "sha256": "5f9cca9634a0c8a056c11b9aeb89c0ad1f30d308e6279b672726e8f94a2b475d",
+  "chars": 31098
+ },
+ "authoring/architect_design/research-off/node": {
+  "sha256": "84d5e06caebaf0e1b86357671588f070b25c3dc462d841680fce01e122044196",
+  "chars": 31097
+ },
+ "authoring/architect_design/research-off/none": {
+  "sha256": "8e73fd3a674bd6c2a78fc33e8ce8409f84ccfd5bfa1adb1629aa509fece49a1e",
+  "chars": 30994
+ },
+ "authoring/architect_design/research-on/maven": {
+  "sha256": "eaeb2abf499dadcf008d6a9bcdd0b595d4ab3e53511f368d1c81229778f18216",
+  "chars": 32893
+ },
+ "authoring/architect_design/research-on/node": {
+  "sha256": "d92cdb4929691cfecb67d13628cd5f22d20bd0ae46e87e0d2dd324d924b2722a",
+  "chars": 32892
+ },
+ "authoring/architect_design/research-on/none": {
+  "sha256": "c2bb3e01151297d70b876b09c80870275d5c19786f719cfef223e19a325ee1a8",
+  "chars": 32789
+ },
+ "authoring/business/research-off/maven": {
+  "sha256": "e98a44d6038d36c38df71705a737f550654fc36e260dca049642129c435c927e",
+  "chars": 21436
+ },
+ "authoring/business/research-off/node": {
+  "sha256": "e98a44d6038d36c38df71705a737f550654fc36e260dca049642129c435c927e",
+  "chars": 21436
+ },
+ "authoring/business/research-off/none": {
+  "sha256": "e98a44d6038d36c38df71705a737f550654fc36e260dca049642129c435c927e",
+  "chars": 21436
+ },
+ "authoring/business/research-on/maven": {
+  "sha256": "e5bbff5ffa96f1b50d1bb15ad6ba0a30212a50df9d85d8e6041180cf9e80e1b9",
+  "chars": 22820
+ },
+ "authoring/business/research-on/node": {
+  "sha256": "e5bbff5ffa96f1b50d1bb15ad6ba0a30212a50df9d85d8e6041180cf9e80e1b9",
+  "chars": 22820
+ },
+ "authoring/business/research-on/none": {
+  "sha256": "e5bbff5ffa96f1b50d1bb15ad6ba0a30212a50df9d85d8e6041180cf9e80e1b9",
+  "chars": 22820
+ },
+ "authoring/developer/research-off/maven": {
+  "sha256": "364d8f1716243dc15ed83d9dd83e05f9adde00e312a4b16949977f8ae3c85c11",
+  "chars": 19907
+ },
+ "authoring/developer/research-off/node": {
+  "sha256": "a3c1b1629505d4f176b6081f981738e6757c76e584fe9e239f78bb910218ec27",
+  "chars": 19906
+ },
+ "authoring/developer/research-off/none": {
+  "sha256": "cf36c98ac1d98bda132715be14fea49f57d6d53355f06e0c65d2a6083f67774e",
+  "chars": 19817
+ },
+ "built/implement-False/maven/research-0/architect_design": {
+  "sha256": "5f9cca9634a0c8a056c11b9aeb89c0ad1f30d308e6279b672726e8f94a2b475d",
+  "chars": 31098
+ },
+ "built/implement-False/maven/research-0/business": {
+  "sha256": "e98a44d6038d36c38df71705a737f550654fc36e260dca049642129c435c927e",
+  "chars": 21436
+ },
+ "built/implement-False/maven/research-0/developer": {
+  "sha256": "385dc84fcfacae8f1895f63ff457751f889184edaef34fcf82913665ea3fd030",
+  "chars": 21060
+ },
+ "built/implement-False/maven/research-1/architect_design": {
+  "sha256": "eaeb2abf499dadcf008d6a9bcdd0b595d4ab3e53511f368d1c81229778f18216",
+  "chars": 32893
+ },
+ "built/implement-False/maven/research-1/business": {
+  "sha256": "e5bbff5ffa96f1b50d1bb15ad6ba0a30212a50df9d85d8e6041180cf9e80e1b9",
+  "chars": 22820
+ },
+ "built/implement-False/maven/research-1/developer": {
+  "sha256": "385dc84fcfacae8f1895f63ff457751f889184edaef34fcf82913665ea3fd030",
+  "chars": 21060
+ },
+ "built/implement-False/node/research-0/architect_design": {
+  "sha256": "84d5e06caebaf0e1b86357671588f070b25c3dc462d841680fce01e122044196",
+  "chars": 31097
+ },
+ "built/implement-False/node/research-0/business": {
+  "sha256": "e98a44d6038d36c38df71705a737f550654fc36e260dca049642129c435c927e",
+  "chars": 21436
+ },
+ "built/implement-False/node/research-0/developer": {
+  "sha256": "24428ef6b55656f276af156e66158a08878e1f579edda1b5b8819001ddae9dec",
+  "chars": 21059
+ },
+ "built/implement-False/node/research-1/architect_design": {
+  "sha256": "d92cdb4929691cfecb67d13628cd5f22d20bd0ae46e87e0d2dd324d924b2722a",
+  "chars": 32892
+ },
+ "built/implement-False/node/research-1/business": {
+  "sha256": "e5bbff5ffa96f1b50d1bb15ad6ba0a30212a50df9d85d8e6041180cf9e80e1b9",
+  "chars": 22820
+ },
+ "built/implement-False/node/research-1/developer": {
+  "sha256": "24428ef6b55656f276af156e66158a08878e1f579edda1b5b8819001ddae9dec",
+  "chars": 21059
+ },
+ "built/implement-True/maven/research-0/architect_design": {
+  "sha256": "5f9cca9634a0c8a056c11b9aeb89c0ad1f30d308e6279b672726e8f94a2b475d",
+  "chars": 31098
+ },
+ "built/implement-True/maven/research-0/business": {
+  "sha256": "e98a44d6038d36c38df71705a737f550654fc36e260dca049642129c435c927e",
+  "chars": 21436
+ },
+ "built/implement-True/maven/research-0/developer": {
+  "sha256": "2f0c325771cdb156d563716c7f715cdc8cfc14a24bda634d87c7bf60627cae49",
+  "chars": 24114
+ },
+ "built/implement-True/maven/research-0/integration": {
+  "sha256": "ef2e280ab752778795720afe194f381443736b123d7851daf8633953764c3b09",
+  "chars": 3734
+ },
+ "built/implement-True/maven/research-1/architect_design": {
+  "sha256": "eaeb2abf499dadcf008d6a9bcdd0b595d4ab3e53511f368d1c81229778f18216",
+  "chars": 32893
+ },
+ "built/implement-True/maven/research-1/business": {
+  "sha256": "e5bbff5ffa96f1b50d1bb15ad6ba0a30212a50df9d85d8e6041180cf9e80e1b9",
+  "chars": 22820
+ },
+ "built/implement-True/maven/research-1/developer": {
+  "sha256": "455933a9d73ab0cb0c937ddd04c2560c6c4fe3aec2a7cf4049dfa56ddf396733",
+  "chars": 24114
+ },
+ "built/implement-True/maven/research-1/integration": {
+  "sha256": "ef2e280ab752778795720afe194f381443736b123d7851daf8633953764c3b09",
+  "chars": 3734
+ },
+ "built/implement-True/node/research-0/architect_design": {
+  "sha256": "84d5e06caebaf0e1b86357671588f070b25c3dc462d841680fce01e122044196",
+  "chars": 31097
+ },
+ "built/implement-True/node/research-0/business": {
+  "sha256": "e98a44d6038d36c38df71705a737f550654fc36e260dca049642129c435c927e",
+  "chars": 21436
+ },
+ "built/implement-True/node/research-0/developer": {
+  "sha256": "7708983bddf8e77c40537144dfaf109314d4af75d959a1c0b07e492678d3d9a4",
+  "chars": 24112
+ },
+ "built/implement-True/node/research-0/integration": {
+  "sha256": "fa2d4198d49bb99658cc0510b1a2f15fd0cccb3ad243469164968204857d28a8",
+  "chars": 3812
+ },
+ "built/implement-True/node/research-1/architect_design": {
+  "sha256": "d92cdb4929691cfecb67d13628cd5f22d20bd0ae46e87e0d2dd324d924b2722a",
+  "chars": 32892
+ },
+ "built/implement-True/node/research-1/business": {
+  "sha256": "e5bbff5ffa96f1b50d1bb15ad6ba0a30212a50df9d85d8e6041180cf9e80e1b9",
+  "chars": 22820
+ },
+ "built/implement-True/node/research-1/developer": {
+  "sha256": "e07b3b836b0c80e05cc4b9b0a3bd3d5516cecb55a63e0249de56f587293c28e0",
+  "chars": 24112
+ },
+ "built/implement-True/node/research-1/integration": {
+  "sha256": "fa2d4198d49bb99658cc0510b1a2f15fd0cccb3ad243469164968204857d28a8",
+  "chars": 3812
+ },
+ "child_authoring/maven": {
+  "sha256": "83997bed260eb76b66514f392ce2816842f030c3b6e9f05275b77ffe8530f015",
+  "chars": 14140
+ },
+ "child_authoring/node": {
+  "sha256": "c21b8330b0e6a0b83bbc7279f8ae782a668eb1f4ab21788e36cd07952c855053",
+  "chars": 14139
+ },
+ "child_authoring/none": {
+  "sha256": "589e33fcf51ebc6860bdd590d4b1eba5e97c7a0fb2f10611cadd1a0249fd9b5e",
+  "chars": 14050
+ },
+ "integration/maven/bounds-5-1200": {
+  "sha256": "82a687e7aedf0652bcf1cb168713d6089ccdb05e0594937be5d99fdbd5a14a8e",
+  "chars": 3734
+ },
+ "integration/maven/multirepo-False": {
+  "sha256": "ef2e280ab752778795720afe194f381443736b123d7851daf8633953764c3b09",
+  "chars": 3734
+ },
+ "integration/maven/multirepo-True": {
+  "sha256": "63f4de8776b854ebd01694ac618ac9db3ccb7f52e1dcefa86bec54bf569290f5",
+  "chars": 3802
+ },
+ "integration/node/bounds-5-1200": {
+  "sha256": "7d6d4c1380fc7512bf008692b51793266d52f7d248ff8c4b32cfe087174953e1",
+  "chars": 3812
+ },
+ "integration/node/multirepo-False": {
+  "sha256": "fa2d4198d49bb99658cc0510b1a2f15fd0cccb3ad243469164968204857d28a8",
+  "chars": 3812
+ },
+ "integration/node/multirepo-True": {
+  "sha256": "5cc784de31182e112e6764776b2068c6bdf54743d14f8c47c10e4543a148fb40",
+  "chars": 3880
+ },
+ "preflight/maven": {
+  "sha256": "6f9c1810e748f1fcb60c1ed3bf304f24c46b07d33e14cb04c791cfab5bfdf2a7",
+  "chars": 1332
+ },
+ "preflight/node": {
+  "sha256": "9e6720622ac06015e727d3c51e2fc78d08b4f6613b2184c10358a74762473945",
+  "chars": 2023
+ },
+ "preflight_task/maven": {
+  "sha256": "2521ff73cfc007b284d13ec19666577ad5fd2bb47151b7265087cdfa734e5a2d",
+  "chars": 218
+ },
+ "preflight_task/node": {
+  "sha256": "36185a394381d45f4759a571a25a4cd57f4630a1d0ef5e3c4f13f6e41cdaef3d",
+  "chars": 890
+ },
+ "research/architect": {
+  "sha256": "6d76ec50ee6e90e60e67b9ee30df7e60c76316402dd4fbdf10b673d98469aeca",
+  "chars": 2806
+ },
+ "research/business": {
+  "sha256": "3c3505fc415c7344fb870303ae7af18f1c2c3d793af82e49ef2f2f012738803c",
+  "chars": 2895
+ },
+ "research_section/architect": {
+  "sha256": "bde3d573379e88cab504156c9914f7ca4bd982b92449bbc273dc64402692460a",
+  "chars": 1794
+ },
+ "research_section/business": {
+  "sha256": "ff1f68285e33bfa289306830401d99b872cd6c3b6ce960235e946db438866896",
+  "chars": 1383
+ },
+ "run_section/implement-False/shell-False/story-None/maven/estate-False/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-None/maven/estate-False/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-None/maven/estate-True/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-None/maven/estate-True/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-None/node/estate-False/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-None/node/estate-False/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-None/node/estate-True/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-None/node/estate-True/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-S-1/maven/estate-False/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-S-1/maven/estate-False/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-S-1/maven/estate-True/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-S-1/maven/estate-True/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-S-1/node/estate-False/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-S-1/node/estate-False/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-S-1/node/estate-True/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-False/story-S-1/node/estate-True/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-None/maven/estate-False/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-None/maven/estate-False/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-None/maven/estate-True/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-None/maven/estate-True/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-None/node/estate-False/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-None/node/estate-False/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-None/node/estate-True/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-None/node/estate-True/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-S-1/maven/estate-False/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-S-1/maven/estate-False/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-S-1/maven/estate-True/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-S-1/maven/estate-True/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-S-1/node/estate-False/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-S-1/node/estate-False/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-S-1/node/estate-True/dependency-False": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-False/shell-True/story-S-1/node/estate-True/dependency-True": {
+  "sha256": "2095a610c5d2bc4d149b89df19e2249d2b0f4320c9ec5cfe22869c391043de89",
+  "chars": 1151
+ },
+ "run_section/implement-True/shell-False/story-None/maven/estate-False/dependency-False": {
+  "sha256": "db7bd30cf3440b70bb15f24f9c014098c8993de7675f4cffa013a59539724079",
+  "chars": 4180
+ },
+ "run_section/implement-True/shell-False/story-None/maven/estate-False/dependency-True": {
+  "sha256": "db7bd30cf3440b70bb15f24f9c014098c8993de7675f4cffa013a59539724079",
+  "chars": 4180
+ },
+ "run_section/implement-True/shell-False/story-None/maven/estate-True/dependency-False": {
+  "sha256": "2367abd1ca355991d19bac7cc70d59ad9251609da26603c272016e21dbbda256",
+  "chars": 4421
+ },
+ "run_section/implement-True/shell-False/story-None/maven/estate-True/dependency-True": {
+  "sha256": "2367abd1ca355991d19bac7cc70d59ad9251609da26603c272016e21dbbda256",
+  "chars": 4421
+ },
+ "run_section/implement-True/shell-False/story-None/node/estate-False/dependency-False": {
+  "sha256": "db7bd30cf3440b70bb15f24f9c014098c8993de7675f4cffa013a59539724079",
+  "chars": 4180
+ },
+ "run_section/implement-True/shell-False/story-None/node/estate-False/dependency-True": {
+  "sha256": "db7bd30cf3440b70bb15f24f9c014098c8993de7675f4cffa013a59539724079",
+  "chars": 4180
+ },
+ "run_section/implement-True/shell-False/story-None/node/estate-True/dependency-False": {
+  "sha256": "2367abd1ca355991d19bac7cc70d59ad9251609da26603c272016e21dbbda256",
+  "chars": 4421
+ },
+ "run_section/implement-True/shell-False/story-None/node/estate-True/dependency-True": {
+  "sha256": "2367abd1ca355991d19bac7cc70d59ad9251609da26603c272016e21dbbda256",
+  "chars": 4421
+ },
+ "run_section/implement-True/shell-False/story-S-1/maven/estate-False/dependency-False": {
+  "sha256": "54e8f4a39d733ec2f4937036b056e6b7e470519f5fba2fc11fad0f71a5c51b2e",
+  "chars": 3801
+ },
+ "run_section/implement-True/shell-False/story-S-1/maven/estate-False/dependency-True": {
+  "sha256": "54e8f4a39d733ec2f4937036b056e6b7e470519f5fba2fc11fad0f71a5c51b2e",
+  "chars": 3801
+ },
+ "run_section/implement-True/shell-False/story-S-1/maven/estate-True/dependency-False": {
+  "sha256": "13d2fb031a6b1411701844853a6661267f8ef608fe05cbc43bcdeb81b6f61e11",
+  "chars": 4042
+ },
+ "run_section/implement-True/shell-False/story-S-1/maven/estate-True/dependency-True": {
+  "sha256": "13d2fb031a6b1411701844853a6661267f8ef608fe05cbc43bcdeb81b6f61e11",
+  "chars": 4042
+ },
+ "run_section/implement-True/shell-False/story-S-1/node/estate-False/dependency-False": {
+  "sha256": "6964fc0718e739ab2ca5cc827e7b04a56903d8c2a9ecd7c17cbd6a85947fdb0d",
+  "chars": 3799
+ },
+ "run_section/implement-True/shell-False/story-S-1/node/estate-False/dependency-True": {
+  "sha256": "6964fc0718e739ab2ca5cc827e7b04a56903d8c2a9ecd7c17cbd6a85947fdb0d",
+  "chars": 3799
+ },
+ "run_section/implement-True/shell-False/story-S-1/node/estate-True/dependency-False": {
+  "sha256": "07f0dd089fb908e24fd4e71a6c3ba87ecca4b9c8a2d68bb7e4ed7d58234de600",
+  "chars": 4040
+ },
+ "run_section/implement-True/shell-False/story-S-1/node/estate-True/dependency-True": {
+  "sha256": "07f0dd089fb908e24fd4e71a6c3ba87ecca4b9c8a2d68bb7e4ed7d58234de600",
+  "chars": 4040
+ },
+ "run_section/implement-True/shell-True/story-None/maven/estate-False/dependency-False": {
+  "sha256": "a4427bf99603ece3bbfaf8ad92819f5ac0039f42b7cfd18c1afe20baa1991b0c",
+  "chars": 6472
+ },
+ "run_section/implement-True/shell-True/story-None/maven/estate-False/dependency-True": {
+  "sha256": "fc0f8a92f1d93f7d2932f83b6938fd7d87824ee45f85492dd2abd2dcc772c98b",
+  "chars": 6762
+ },
+ "run_section/implement-True/shell-True/story-None/maven/estate-True/dependency-False": {
+  "sha256": "31bb070d9bb49557a0c7a944d6962569d92ac6638b401517df7644d4f088677b",
+  "chars": 6515
+ },
+ "run_section/implement-True/shell-True/story-None/maven/estate-True/dependency-True": {
+  "sha256": "41f0f86a015590e12d03b0f2945fbbb56f9272f4ada304ea0a5d8022c0abb039",
+  "chars": 6805
+ },
+ "run_section/implement-True/shell-True/story-None/node/estate-False/dependency-False": {
+  "sha256": "fb3d6924c4480d165e1fcae91498b91919dde89a88c13bd48af9aef7beeafc54",
+  "chars": 7091
+ },
+ "run_section/implement-True/shell-True/story-None/node/estate-False/dependency-True": {
+  "sha256": "e62402cbbfc2e79d242322d2cffaba07d4700fadb2c70435610e645bc673eb5a",
+  "chars": 7368
+ },
+ "run_section/implement-True/shell-True/story-None/node/estate-True/dependency-False": {
+  "sha256": "92d6a155c9f49babd3718a4b54635c73bcd8bdf5d9568997f9820304083ac041",
+  "chars": 7332
+ },
+ "run_section/implement-True/shell-True/story-None/node/estate-True/dependency-True": {
+  "sha256": "f56141008d985a80adf043f4566821a18da44ac92703a65758f0ab6cf166a5ed",
+  "chars": 7609
+ },
+ "run_section/implement-True/shell-True/story-S-1/maven/estate-False/dependency-False": {
+  "sha256": "63cbe743b495e26777e5ab1383d94f30afa6cfc7350fec1981c86ac8cf352308",
+  "chars": 6053
+ },
+ "run_section/implement-True/shell-True/story-S-1/maven/estate-False/dependency-True": {
+  "sha256": "b389fea7c752512b12234b3ea53761a403585b9ab6f40851c8662b96507903f2",
+  "chars": 6343
+ },
+ "run_section/implement-True/shell-True/story-S-1/maven/estate-True/dependency-False": {
+  "sha256": "efb3ef369fde9598552602bd4a760da357e20edeaf8c6176e05e2993be1972da",
+  "chars": 6096
+ },
+ "run_section/implement-True/shell-True/story-S-1/maven/estate-True/dependency-True": {
+  "sha256": "43316a00d1b6335a8190f520a7ce38d7b6e00ad10a9949c33be564bbe75da844",
+  "chars": 6386
+ },
+ "run_section/implement-True/shell-True/story-S-1/node/estate-False/dependency-False": {
+  "sha256": "14d34141fb5187daf094b0ef066c12ff4fcbc0385c4c08694f6c03e60deeded5",
+  "chars": 6670
+ },
+ "run_section/implement-True/shell-True/story-S-1/node/estate-False/dependency-True": {
+  "sha256": "c96a11fe06904b7ec1a1af68ba196492ec00514d81e87b2c4abfe11865243372",
+  "chars": 6947
+ },
+ "run_section/implement-True/shell-True/story-S-1/node/estate-True/dependency-False": {
+  "sha256": "0f8d38bfd648ea03fdb8532dc16a67dbe20e543db8d74882b5c9fc61a2e13ccc",
+  "chars": 6911
+ },
+ "run_section/implement-True/shell-True/story-S-1/node/estate-True/dependency-True": {
+  "sha256": "a52f98c7356133b13bb6660a9da553d64d8627c6e6a07ac660a6cb25461fe0d6",
+  "chars": 7188
+ },
+ "story_section/S-1": {
+  "sha256": "2d33fbcb5ba13c7dde9993c51b84d4ab6964496d061f724f2208b44d2411f917",
+  "chars": 1741
+ }
+}

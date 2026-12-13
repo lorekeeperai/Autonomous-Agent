@@ -1,0 +1,68 @@
+{
+  "source": "smoketest-contacts-limit-v2-01102026T0019",
+  "note": "trimmed to the fields nodes/delivery.dependency_backing reads (01/10/2026, AA-294)",
+  "stories": [
+    {
+      "id": "S-1",
+      "title": "Enforce the five-contact cap in ContactsServiceImpl.create",
+      "depends_on": [],
+      "writes_under": [
+        "ts-contacts-service/src/main/java/contacts/service/ContactsServiceImpl.java",
+        "ts-contacts-service/src/test/java/contacts/service/ContactsServiceImplTest.java"
+      ],
+      "description": "In `ts-contacts-service/src/main/java/contacts/service/ContactsServiceImpl.java` (`ts-contacts-service@master::contacts.service.ContactsServiceImpl.create#2:497406`, line 60) add two public constants:\n\n```java\npublic static final int MAX_CONTACTS_PER_ACCOUNT = 5;\npublic static final String CONTACTS_LIST_FULL_MSG =\n        \"Contacts list is full: at most \" + MAX_CONTACTS_PER_ACCOUNT + \" contacts are allowed\";\n```\n\nIn `create(Contacts addContacts, HttpHeaders headers)`, keep the existing duplicate check (`findByAccountIdAndDocumentTypeAndDocumentType`) and its `Response` literal first and byte-for-byte. In the non-duplicate branch, before the existing save, insert:\n\n```java\nList<Contacts> existing = contactsRepository.findByAccountId(addContacts.getAccountId());\nint count = existing == null ? 0 : existing.size();\nif (count >= MAX_CONTACTS_PER_ACCOUNT) {\n    LOGGER.warn(\"[create][Contacts list full][AccountId: {}][Count: {}]\", addContacts.getAccountId(), count);\n    return new Response<>(0, CONTACTS_LIST_FULL_MSG, null);\n}\n```\n\nThen fall through to today's save + success `Response` unchanged. Use the finder as declared at `ContactsRepository.java:31` (`ts-contacts-service@master::contacts.repository.ContactsRepository.findByAccountId#1:b2ef23`); match its return type. Do not edit `createContacts`, `delete`, `modify`, `findContactsByAccountId`, `ContactsService`, `ContactsController` or the repository.\n\nIn `src/test/java/contacts/service/ContactsServiceImplTest.java` (Mockito, same style as `testCreate1`/`testCreate2`): make the existing `findByAccountId` stubs in `testCreate1` and `testCreate2` return a list of size < 5 (or an empty list) so their asserted branches still hold, then add the cases in the test plan. Detail: `design/notes/contacts-limit.md` §S-1.",
+      "test_plan": [
+        "Duplicate finder null, findByAccountId returns 5 contacts: create returns status 0, msg == CONTACTS_LIST_FULL_MSG, save never called.",
+        "Duplicate finder null, findByAccountId returns 6 contacts: create returns status 0 with CONTACTS_LIST_FULL_MSG, save never called.",
+        "CONTACTS_LIST_FULL_MSG contains \"full\" and \"5\".",
+        "findByAccountId returns 4 contacts: create returns status 1 and save is called once.",
+        "findByAccountId returns an empty list: create returns status 1 and save is called once.",
+        "findByAccountId returns null: create returns status 1 and save is called once.",
+        "Duplicate finder returns a contact and findByAccountId is stubbed to 5: create returns today's duplicate Response, save never called, findByAccountId never called.",
+        "Existing testCreate1 and testCreate2 pass with their findByAccountId stubs returning fewer than 5 contacts."
+      ],
+      "measurable_done": "All ContactsServiceImplTest cases pass; create at 5 or 6 stored contacts returns status 0 with CONTACTS_LIST_FULL_MSG and never calls save; at 0–4 it returns today's success Response."
+    },
+    {
+      "id": "S-2",
+      "title": "Route startup seeding through the exempt admin path",
+      "depends_on": [
+        "S-1"
+      ],
+      "writes_under": [
+        "ts-contacts-service/src/main/java/contacts/init/InitData.java",
+        "ts-contacts-service/src/test/java/contacts/init/InitDataTest.java",
+        "ts-contacts-service/src/test/java/contacts/service/ContactsServiceImplTest.java"
+      ],
+      "description": "In `ts-contacts-service/src/main/java/contacts/init/InitData.java` (`ts-contacts-service@master::contacts.init.InitData.run#1`, line 20) replace every `contactsService.create(c, null)` with `contactsService.createContacts(c, null)` (`ts-contacts-service@master::contacts.service.ContactsServiceImpl.createContacts#2:497406`, line 48; same `(Contacts, HttpHeaders)` signature). Guard id assignment: read both method bodies; if `create` sets `addContacts.setId(UUID.randomUUID().toString())` and `createContacts` does not, and a seeded `Contacts` in `InitData` has no id set, add `c.setId(UUID.randomUUID().toString())` in `InitData` before the call so every seeded row keeps a non-null id as today. If `InitData` already sets ids, change nothing else. Do not edit `createContacts`, `ContactsService` or `ContactsApplication`.\n\nCreate `src/test/java/contacts/init/InitDataTest.java`: `@RunWith(MockitoJUnitRunner.class)` matching the existing tests, `@Mock ContactsService contactsService`, `@InjectMocks InitData initData`; call `initData.run(null)` (match the `run` signature); verify with an `ArgumentCaptor<Contacts>`.\n\nIn `src/test/java/contacts/service/ContactsServiceImplTest.java` add the `createContacts` cases in the test plan (exempt path: `findByAccountId` must never be consulted). Detail: `design/notes/contacts-limit.md` §S-2.",
+      "test_plan": [
+        "InitData.run verifies createContacts(any(Contacts), any()) called atLeastOnce.",
+        "InitData.run verifies create(any(), any()) never called.",
+        "Every Contacts captured from createContacts in InitDataTest has non-null id and non-null accountId.",
+        "createContacts with duplicate finder null and findByAccountId stubbed to 5 contacts returns status 1, save called once, findByAccountId never called.",
+        "createContacts with duplicate finder returning a contact returns today's admin duplicate Response and save never called."
+      ],
+      "measurable_done": "InitDataTest and the new createContacts tests pass; InitData.run calls createContacts at least once and create never; every captured seeded Contacts has non-null id and accountId."
+    },
+    {
+      "id": "S-3",
+      "title": "Regression tests: removal frees a place, edit is count-neutral",
+      "depends_on": [
+        "S-1"
+      ],
+      "writes_under": [
+        "ts-contacts-service/src/test/java/contacts/service/ContactsServiceImplTest.java"
+      ],
+      "description": "Test-only story: no production file changes. Add cases to `ts-contacts-service/src/test/java/contacts/service/ContactsServiceImplTest.java` beside `testDelete1/2` and `testModify1/2`, exercising `delete` (`ts-contacts-service@master::contacts.service.ContactsServiceImpl.delete#2:778b14`, callees `findById`, `deleteById`) and `modify` (`ts-contacts-service@master::contacts.service.ContactsServiceImpl.modify#2:497406`, callee `findContactsById` → `findById`).\n\nRemoval frees a place: stub the duplicate finder to `null` and `findByAccountId` with `thenReturn(fiveContacts, fourContacts)`; call `create` (expect `CONTACTS_LIST_FULL_MSG`, status 0), then `delete(id, null)` with `findById` → a contact (expect today's delete Response, `deleteById` called once), then `create` again (expect status 1, `save` called once). Capture the expected delete/not-found/modify-success Response values from the existing assertions in `testDelete1/2` and `testModify1/2` so \"today's response\" is asserted literally.\n\nEdit is count-neutral: `modify` with `findById` → existing contact must return today's success Response, call `save` once, and never call `findByAccountId` or `deleteById`. Not-found paths: `delete` and `modify` with `findById` → `Optional.empty()`/null (match today's repository return type) return today's not-found Response with no `save`/`deleteById` call. Detail: `design/notes/contacts-limit.md` §S-3.",
+      "test_plan": [
+        "findByAccountId stubbed 5 then 4: first create returns status 0 with CONTACTS_LIST_FULL_MSG and save never called.",
+        "After delete with findById returning a contact, deleteById is called once and the Response equals today's delete Response from testDelete1.",
+        "Second create after the delete returns status 1 and save is called once.",
+        "delete with findById returning no contact returns today's not-found Response and deleteById never called.",
+        "modify with findById returning a contact returns today's success Response, save called once, findByAccountId never called.",
+        "modify with findById returning no contact returns today's not-found Response and save never called."
+      ],
+      "measurable_done": "The six new ContactsServiceImplTest cases pass against unchanged delete/modify code: create refused at 5, accepted after delete lowers the count to 4; modify never consults findByAccountId."
+    }
+  ]
+}
